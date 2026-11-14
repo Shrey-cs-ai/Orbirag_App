@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:http/http.dart' as http;
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/app_constants.dart';
 
@@ -123,11 +124,15 @@ class AuthService {
     String? photoUrl,
   }) async {
     try {
+      final token = await FirebaseAuth.instance.currentUser?.getIdToken();
       final uri = Uri.parse('${AppConstants.researchBaseUrl}/auth/sync');
       final r = await http
           .post(
             uri,
-            headers: {'Content-Type': 'application/json'},
+            headers: {
+              'Content-Type': 'application/json',
+              if (token != null) 'Authorization': 'Bearer $token',
+            },
             body: jsonEncode({
               'firebase_uid': uid,
               'email': email,
@@ -150,11 +155,15 @@ class AuthService {
     String? photoUrl,
   }) async {
     try {
+      final token = await FirebaseAuth.instance.currentUser?.getIdToken();
       final uri = Uri.parse('http://localhost:8001/api/admin/logins/record');
       await http
           .post(
             uri,
-            headers: {'Content-Type': 'application/json'},
+            headers: {
+              'Content-Type': 'application/json',
+              if (token != null) 'Authorization': 'Bearer $token',
+            },
             body: jsonEncode({
               'email': email,
               'status': status,
@@ -166,5 +175,38 @@ class AuthService {
       // Non-fatal — user's login still succeeds without errors
       debugPrint('[Auth] Silent admin login record error: $e');
     }
+  }
+
+  Future<Map<String, dynamic>?> registerStudent({
+    String? name,
+    String? email,
+  }) async {
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      final token = await user?.getIdToken();
+      final effectiveEmail = email ?? user?.email ?? '';
+      final uri =
+          Uri.parse('${AppConstants.researchBaseUrl}/admin/students/register');
+      final r = await http
+          .post(
+            uri,
+            headers: {
+              'Content-Type': 'application/json',
+              if (token != null) 'Authorization': 'Bearer $token',
+            },
+            body: jsonEncode({
+              'email': effectiveEmail,
+              'name': name ?? user?.displayName,
+              'external_uid': user?.uid,
+            }),
+          )
+          .timeout(const Duration(seconds: 10));
+      if (r.statusCode == 200) {
+        return jsonDecode(r.body) as Map<String, dynamic>;
+      }
+    } catch (e) {
+      debugPrint('[Auth] registerStudent failed: $e');
+    }
+    return null;
   }
 }

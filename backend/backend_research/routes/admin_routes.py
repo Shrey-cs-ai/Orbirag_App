@@ -13,6 +13,7 @@ try:
     from models import User
 except Exception:
     User = None
+from services.deps import get_current_user
 from models.admin_models import (
     Institution, AdminUser, AdminSession, Student, UsageEvent, StudentLoginLog, Invitation,
 )
@@ -20,6 +21,25 @@ from services import admin_auth as auth
 from services import admin_service as svc
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
+
+ALLOWED_EVENT_TYPES = {
+    "literature_search",
+    "literature_retrieval",
+    "gap_analysis",
+    "citation_check",
+    "citation_generation",
+    "paper_saved",
+    "paper_analysis",
+    "paper_orbit",
+    "paper_completed",
+    "topic_scoping",
+    "library_access",
+    "methodology_builder",
+    "notes_writing",
+    "ori_chatbot",
+    "plagiarism_check",
+    "word_counter",
+}
 
 INSTITUTIONAL_EMAIL_REGEX = re.compile(
     r"^[a-zA-Z0-9]+_[a-zA-Z0-9]+_[a-zA-Z0-9]+@[a-zA-Z0-9.-]+\.edu\.np$",
@@ -333,10 +353,22 @@ def audit_logs(limit: int = 50,
 
 # ---------------- Login Activity Tracking ----------------
 @router.post("/logins/record")
-def record_login(req: RecordLoginRequest, db: Session = Depends(get_db)):
-    """Public endpoint: records login activity and updates student photo if provided."""
-    email = req.email.strip().lower()
-    student = db.query(Student).filter(Student.email == email).first()
+def record_login(
+    req: RecordLoginRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Secure endpoint: records login activity for verified student from token."""
+    verified_email = (current_user.email or req.email or "").strip().lower()
+    verified_uid = getattr(current_user, "firebase_uid", None) or current_user.username
+
+    if not verified_email or "@" not in verified_email or len(verified_email) > 255:
+        raise HTTPException(status_code=400, detail="Invalid email format")
+
+    email = verified_email
+    student = db.query(Student).filter(
+        (Student.external_uid == verified_uid) | (Student.email == email)
+    ).first()
 
     # Only assign institution if invited
     inv = (
@@ -346,25 +378,32 @@ def record_login(req: RecordLoginRequest, db: Session = Depends(get_db)):
         .first()
     )
 
+    photo_url = req.photo_url[:2000] if req.photo_url else None
+    avatar_base64 = req.avatar_base64[:1000000] if req.avatar_base64 else None
+    status = "blocked" if req.status == "blocked" else "success"
+
     if not student:
         student = Student(
+            external_uid=verified_uid,
             email=email,
-            name=email.split("@")[0],
+            name=email.split("@")[0][:128],
             institution_id=inv.institution_id if inv else None,
-            photo_url=req.photo_url,
-            avatar_base64=req.avatar_base64,
+            photo_url=photo_url,
+            avatar_base64=avatar_base64,
             status="active",
         )
         db.add(student)
         db.commit()
         db.refresh(student)
     else:
+        if not student.external_uid and verified_uid:
+            student.external_uid = verified_uid
         if not student.institution_id and inv:
             student.institution_id = inv.institution_id
-        if req.photo_url:
-            student.photo_url = req.photo_url
-        if req.avatar_base64:
-            student.avatar_base64 = req.avatar_base64
+        if photo_url:
+            student.photo_url = photo_url
+        if avatar_base64:
+            student.avatar_base64 = avatar_base64
         student.last_active_at = datetime.utcnow()
 
     if inv and inv.status == "pending":
@@ -375,7 +414,7 @@ def record_login(req: RecordLoginRequest, db: Session = Depends(get_db)):
         student_id=student.id,
         email=email,
         login_time=datetime.utcnow(),
-        status=req.status,
+        status=status,
     )
     db.add(log_entry)
     db.commit()
@@ -504,26 +543,38 @@ def recent_logins(limit: int = 50,
 
 # ---------------- Usage recording (called from the app, optional) --------
 @router.post("/usage/record")
-def record_usage(req: RecordUsageRequest, db: Session = Depends(get_db)):
-    """Public endpoint — the mobile app can call this to log usage.
-    No auth required (it's fire-and-forget), but only safe fields are accepted."""
+def record_usage(
+    req: RecordUsageRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Secure endpoint: records usage event for verified student from token."""
+    clean_event = (req.event_type or "").strip().lower()
+    if not clean_event or clean_event not in ALLOWED_EVENT_TYPES or len(clean_event) > 64:
+        raise HTTPException(status_code=400, detail=f"Invalid event_type: {req.event_type}")
+
+    verified_email = (current_user.email or "").strip().lower()
+    verified_uid = getattr(current_user, "firebase_uid", None) or current_user.username
+
+    if verified_email and (len(verified_email) > 255 or "@" not in verified_email):
+        raise HTTPException(status_code=400, detail="Invalid email format")
+
     student = None
-    if req.student_external_uid:
-        student = db.query(Student).filter(
-            Student.external_uid == req.student_external_uid).first()
-    if not student and req.student_email:
-        email = req.student_email.strip().lower()
-        student = db.query(Student).filter(Student.email == email).first()
+    if verified_uid:
+        student = db.query(Student).filter(Student.external_uid == verified_uid).first()
+    if not student and verified_email:
+        student = db.query(Student).filter(Student.email == verified_email).first()
         if not student:
             inv = (
                 db.query(Invitation)
-                .filter(Invitation.email == email, Invitation.status.in_(["pending", "accepted"]))
+                .filter(Invitation.email == verified_email, Invitation.status.in_(["pending", "accepted"]))
                 .order_by(Invitation.created_at.desc())
                 .first()
             )
             student = Student(
-                email=email,
-                name=email.split("@")[0],
+                external_uid=verified_uid,
+                email=verified_email,
+                name=verified_email.split("@")[0][:128],
                 institution_id=inv.institution_id if inv else None,
                 status="active",
             )
@@ -533,18 +584,20 @@ def record_usage(req: RecordUsageRequest, db: Session = Depends(get_db)):
         elif not student.institution_id:
             inv = (
                 db.query(Invitation)
-                .filter(Invitation.email == email, Invitation.status.in_(["pending", "accepted"]))
+                .filter(Invitation.email == verified_email, Invitation.status.in_(["pending", "accepted"]))
                 .order_by(Invitation.created_at.desc())
                 .first()
             )
             if inv:
                 student.institution_id = inv.institution_id
-                db.commit()
+            if verified_uid and not student.external_uid:
+                student.external_uid = verified_uid
+            db.commit()
 
     ev = UsageEvent(
         student_id=student.id if student else None,
         institution_id=student.institution_id if student else None,
-        event_type=req.event_type,
+        event_type=clean_event,
     )
     db.add(ev)
     if student:
@@ -555,10 +608,22 @@ def record_usage(req: RecordUsageRequest, db: Session = Depends(get_db)):
 
 # ---------------- Student self-registration (called from app) --------
 @router.post("/students/register")
-def register_student(req: RegisterStudentRequest, db: Session = Depends(get_db)):
-    """App calls this when a new user signs up. Idempotent by email."""
-    email = req.email.strip().lower()
-    existing = db.query(Student).filter(Student.email == email).first()
+def register_student(
+    req: RegisterStudentRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Secure endpoint: app calls this when a new user signs up. Uses verified token credentials."""
+    verified_email = (current_user.email or req.email or "").strip().lower()
+    verified_uid = getattr(current_user, "firebase_uid", None) or current_user.username
+
+    if not verified_email or "@" not in verified_email or len(verified_email) > 255:
+        raise HTTPException(status_code=400, detail="Invalid email format")
+
+    email = verified_email
+    existing = db.query(Student).filter(
+        (Student.external_uid == verified_uid) | (Student.email == email)
+    ).first()
     if existing:
         if not existing.institution_id:
             inv = (
@@ -569,8 +634,8 @@ def register_student(req: RegisterStudentRequest, db: Session = Depends(get_db))
             )
             if inv:
                 existing.institution_id = inv.institution_id
-        if req.external_uid and not existing.external_uid:
-            existing.external_uid = req.external_uid
+        if verified_uid and not existing.external_uid:
+            existing.external_uid = verified_uid
         db.commit()
         return {"id": existing.id, "created": False}
 
@@ -581,16 +646,19 @@ def register_student(req: RegisterStudentRequest, db: Session = Depends(get_db))
         .order_by(Invitation.created_at.desc())
         .first()
     )
+    clean_name = (req.name or email.split("@")[0])[:128]
     s = Student(
-        external_uid=req.external_uid,
+        external_uid=verified_uid,
         email=email,
-        name=req.name or email.split("@")[0],
+        name=clean_name,
         institution_id=inv.institution_id if inv else None,
     )
     if inv and inv.status == "pending":
         inv.status = "accepted"
         inv.accepted_at = datetime.utcnow()
-    db.add(s); db.commit(); db.refresh(s)
+    db.add(s)
+    db.commit()
+    db.refresh(s)
     return {"id": s.id, "created": True}
 
 # ---------------- SaaS Invitation System ----------------

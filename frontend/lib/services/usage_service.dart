@@ -28,6 +28,7 @@ class UsageService {
         return;
       }
 
+      final token = await user?.getIdToken();
       final uri = Uri.parse(_endpoint);
       final body = jsonEncode({
         'student_email': email.trim().toLowerCase(),
@@ -36,8 +37,14 @@ class UsageService {
       });
 
       http
-          .post(uri,
-              headers: {'Content-Type': 'application/json'}, body: body)
+          .post(
+            uri,
+            headers: {
+              'Content-Type': 'application/json',
+              if (token != null) 'Authorization': 'Bearer $token',
+            },
+            body: body,
+          )
           .timeout(const Duration(seconds: 5))
           .catchError((e) {
         debugPrint(

@@ -1,12 +1,10 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:http/http.dart' as http;
-import 'package:firebase_auth/firebase_auth.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_constants.dart';
 import '../utils/validators.dart';
 import '../utils/firebase_auth_service.dart';
+import '../services/login_log_service.dart';
 import '../widgets/custom_button.dart';
 import '../widgets/custom_textfield.dart';
 import '../widgets/social_button.dart';
@@ -66,22 +64,7 @@ class _LoginScreenState extends State<LoginScreen> {
   // HANDLERS
 
   void _recordLoginSilently() {
-    try {
-      final user = FirebaseAuth.instance.currentUser;
-      final email = user?.email ?? _emailController.text.trim();
-      final photoUrl = user?.photoURL;
-      http
-          .post(
-            Uri.parse('http://localhost:8001/api/admin/logins/record'),
-            headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({
-              'email': email,
-              'status': 'success',
-              'photo_url': photoUrl,
-            }),
-          )
-          .catchError((_) => http.Response('', 500));
-    } catch (_) {}
+    LoginLogService.recordLogin(status: 'success');
   }
 
   Future<void> _handleLogin() async {

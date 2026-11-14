@@ -88,7 +88,7 @@ def _load_env():
             line = line.strip()
             if line and not line.startswith("#") and "=" in line:
                 key, value = line.split("=", 1)
-                os.environ[key.strip()] = value.strip()
+                os.environ.setdefault(key.strip(), value.strip())
 
 
 _load_env()
@@ -1000,20 +1000,35 @@ class UserSyncRequest(BaseModel):
 
 
 @app.post("/api/auth/sync", tags=["Auth"])
-def sync_user(payload: UserSyncRequest, db: Session = Depends(get_db)):
+@app.post("/auth/sync", tags=["Auth"])
+def sync_user(
+    payload: UserSyncRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
     """
     Called by the Flutter client after a successful Firebase login.
-    Upserts the user into the local `users` table so the admin dashboard
-    can display them.
+    Upserts the user into the local `users` table using verified token credentials.
     """
     from services.user_service import upsert_user_from_firebase
+
+    verified_email = (current_user.email or "").strip().lower() or None
+    verified_uid = getattr(current_user, "firebase_uid", None) or current_user.username
+
+    if verified_email and len(verified_email) > 255:
+        raise HTTPException(status_code=400, detail="Email too long")
+
+    clean_name = (payload.display_name or (verified_email.split("@")[0] if verified_email else "User"))[:128]
+    clean_provider = (payload.provider or "unknown")[:32]
+    clean_photo = payload.photo_url[:2000] if payload.photo_url else None
+
     user = upsert_user_from_firebase(
         db,
-        firebase_uid=payload.firebase_uid,
-        email=payload.email,
-        display_name=payload.display_name,
-        provider=payload.provider,
-        photo_url=payload.photo_url,
+        firebase_uid=verified_uid,
+        email=verified_email,
+        display_name=clean_name,
+        provider=clean_provider,
+        photo_url=clean_photo,
     )
     return {
         "id": str(user.id),
@@ -1022,6 +1037,34 @@ def sync_user(payload: UserSyncRequest, db: Session = Depends(get_db)):
         "role": user.role,
         "is_active": user.is_active,
     }
+
+
+# Standalone alias routes matching `/usage/record`, `/logins/record`, `/students/register`
+@app.post("/usage/record", tags=["admin"])
+def usage_record_alias(
+    req: admin_routes.RecordUsageRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return admin_routes.record_usage(req, current_user=current_user, db=db)
+
+
+@app.post("/logins/record", tags=["admin"])
+def logins_record_alias(
+    req: admin_routes.RecordLoginRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return admin_routes.record_login(req, current_user=current_user, db=db)
+
+
+@app.post("/students/register", tags=["admin"])
+def students_register_alias(
+    req: admin_routes.RegisterStudentRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return admin_routes.register_student(req, current_user=current_user, db=db)
 
 
 # ---- Admin — users ----

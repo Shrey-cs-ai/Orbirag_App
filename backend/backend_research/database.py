@@ -25,14 +25,34 @@ DATABASE_URL = os.getenv(
     "postgresql://orbirag:orbirag@localhost:5432/orbirag_db",
 )
 
-# echo=False in prod; flip to True when debugging SQL
-engine = create_engine(
-    DATABASE_URL,
-    pool_pre_ping=True,     # recycle dead connections
-    pool_size=5,
-    max_overflow=10,
-    echo=False,
-)
+try:
+    if "postgresql" in DATABASE_URL:
+        engine = create_engine(
+            DATABASE_URL,
+            pool_pre_ping=True,     # recycle dead connections
+            pool_size=5,
+            max_overflow=10,
+            echo=False,
+            connect_args={"connect_timeout": 2},
+        )
+    else:
+        engine = create_engine(
+            DATABASE_URL,
+            connect_args={"check_same_thread": False},
+            echo=False,
+        )
+    with engine.connect() as conn:
+        pass
+except Exception as e:
+    from pathlib import Path
+    print(f"[DB] PostgreSQL unavailable ({e}), using SQLite fallback for research backend.")
+    sqlite_path = Path(__file__).resolve().parent / "research_storage.db"
+    DATABASE_URL = f"sqlite:///{sqlite_path}"
+    engine = create_engine(
+        DATABASE_URL,
+        connect_args={"check_same_thread": False},
+        echo=False,
+    )
 
 SessionLocal = sessionmaker(
     autocommit=False,
