@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../utils/app_colors.dart';
+import '../utils/app_constants.dart';
 
 class AppScaffold extends StatelessWidget {
   final String title;
@@ -24,22 +25,19 @@ class AppScaffold extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.background,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: centerTitle,
         leading: showBackButton
             ? IconButton(
-                icon: const Icon(Icons.arrow_back_ios_new, size: 20),
+                icon: const Icon(Icons.arrow_back_ios_new, size: 18, color: AppColors.textPrimary),
                 onPressed: () => Navigator.pop(context),
               )
             : null,
         title: Text(
           title,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-            fontSize: 18,
-          ),
+          style: AppTextStyles.h3,
         ),
         actions: actions,
       ),

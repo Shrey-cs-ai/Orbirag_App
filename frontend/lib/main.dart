@@ -6,8 +6,8 @@ import 'services/auth_service.dart';
 import 'services/session_tracker_service.dart';
 import 'package:orbirag/screens/chat_with_pdf_screen.dart';
 import 'firebase_options.dart';
-import 'utils/app_colors.dart';
 import 'utils/app_constants.dart';
+import 'utils/app_theme.dart';
 import 'screens/splash_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/opening_screen.dart';
@@ -61,23 +61,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-        fontFamily: 'Roboto',
-        useMaterial3: true,
-        scaffoldBackgroundColor: AppColors.background,
-        appBarTheme: const AppBarTheme(
-          backgroundColor: AppColors.white,
-          elevation: 0,
-          centerTitle: true,
-          iconTheme: IconThemeData(color: AppColors.textPrimary),
-          titleTextStyle: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-            fontSize: 18,
-          ),
-        ),
-      ),
+      theme: AppTheme.lightTheme,
       initialRoute: AppConstants.routeSplash,
       routes: {
         AppConstants.routeSplash: (context) => const SplashScreen(),
