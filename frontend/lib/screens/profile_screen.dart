@@ -10,6 +10,8 @@ import '../utils/firebase_auth_service.dart';
 import '../widgets/bottom_nav_bar.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/app_brand_title.dart';
+import '../widgets/orbirag_card.dart';
+import '../widgets/custom_button.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'admin_screen.dart';
 import '../services/session_tracker_service.dart';
@@ -307,8 +309,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       backgroundColor: AppColors.background,
       drawer: const AppDrawer(),
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: true,
         leading: Builder(
           builder: (context) => IconButton(
@@ -321,8 +324,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           IconButton(
             icon: const Icon(
               Icons.auto_awesome_outlined,
-              color: AppColors.textPrimary,
+              color: AppColors.primary,
             ),
+            tooltip: 'Paper Orbit',
             onPressed: () {
               Navigator.of(context).pushNamed(AppConstants.routePaperOrbit);
             },
@@ -330,11 +334,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.md,
+        ),
         child: Column(
           children: [
             _buildProfileHeader(roleLabels),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.lg),
 
             // EDIT PROFILE SECTION
             _buildExpandableSection(
@@ -345,7 +352,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   () => _isEditProfileExpanded = !_isEditProfileExpanded),
               content: _buildEditProfileContent(roleLabels),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.sm),
 
             // NOTIFICATIONS
             _buildExpandableSection(
@@ -356,7 +363,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   () => _isNotificationsExpanded = !_isNotificationsExpanded),
               content: _buildNotificationsContent(),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.sm),
 
             // MY PROGRESS
             _buildExpandableSection(
@@ -367,7 +374,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   setState(() => _isProgressExpanded = !_isProgressExpanded),
               content: _buildProgressContent(),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.sm),
 
             // PRIVACY & DATA
             _buildExpandableSection(
@@ -378,7 +385,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   setState(() => _isPrivacyExpanded = !_isPrivacyExpanded),
               content: _buildPrivacyContent(),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.sm),
 
             // ABOUT ORBIRAG
             _buildExpandableSection(
@@ -390,7 +397,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
 
             // TEMPORARY — remove before submission
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.lg),
             Center(
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
@@ -400,20 +407,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     MaterialPageRoute(builder: (_) => const AdminScreen()),
                   );
                 },
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24, horizontal: 40),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: AppSpacing.lg,
+                    horizontal: AppSpacing.xl,
+                  ),
                   child: Text(
                     'v1.0.0',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Colors.grey,
+                    style: AppTextStyles.caption.copyWith(
+                      color: AppColors.textSecondary.withValues(alpha: 0.6),
                     ),
                   ),
                 ),
               ),
             ),
 
-            const SizedBox(height: 20),
+            const SizedBox(height: AppSpacing.md),
           ],
         ),
       ),
@@ -430,59 +439,60 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
 
   Widget _buildProfileHeader(List<String> roleLabels) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
+    return OrbiragCard(
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         children: [
-          // Avatar with edit button
+          // Avatar with ring and edit button
           Stack(
             alignment: Alignment.bottomRight,
             children: [
-              CircleAvatar(
-                radius: 48,
-                backgroundColor: AppColors.primary,
-                backgroundImage: _avatarImageProvider,
-                child: _avatarImageProvider == null
-                    ? Text(
-                        _name.isNotEmpty
-                            ? _name.substring(0, 1).toUpperCase()
-                            : 'U',
-                        style: const TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      )
-                    : null,
+              Container(
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.accent, width: 2),
+                ),
+                child: CircleAvatar(
+                  radius: 46,
+                  backgroundColor: AppColors.primary,
+                  backgroundImage: _avatarImageProvider,
+                  child: _avatarImageProvider == null
+                      ? Text(
+                          _name.isNotEmpty
+                              ? _name.substring(0, 1).toUpperCase()
+                              : 'U',
+                          style: AppTextStyles.h1.copyWith(
+                            fontSize: 32,
+                            color: Colors.white,
+                          ),
+                        )
+                      : null,
+                ),
               ),
               if (_isEditMode)
                 GestureDetector(
                   onTap: _pickImage,
                   child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
                       color: AppColors.primary,
                       shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.cardBg, width: 2),
                     ),
                     child: const Icon(Icons.camera_alt,
-                        size: 16, color: Colors.white),
+                        size: 14, color: Colors.white),
                   ),
                 ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.sm),
 
           _isEditMode
               ? TextField(
                   controller: TextEditingController(text: _name),
                   onChanged: (value) => _name = value,
-                  style: const TextStyle(
-                      fontSize: 20, fontWeight: FontWeight.bold),
+                  style: AppTextStyles.h2,
                   textAlign: TextAlign.center,
                   decoration: const InputDecoration(
                     border: UnderlineInputBorder(),
@@ -491,30 +501,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 )
               : Text(
                   _name,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
+                  style: AppTextStyles.h2,
                 ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xs),
 
           Text(
             _email,
-            style: const TextStyle(
+            style: AppTextStyles.bodySmall.copyWith(
               color: AppColors.textSecondary,
-              fontSize: 14,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
 
           // Role Badge
           _isEditMode
               ? Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                   decoration: BoxDecoration(
                     color: AppColors.inputFill,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     border: Border.all(color: AppColors.border),
                   ),
                   child: DropdownButtonHideUnderline(
@@ -524,7 +529,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       items: roleLabels.map((role) {
                         return DropdownMenuItem<String>(
                           value: role,
-                          child: Text(role),
+                          child: Text(role, style: AppTextStyles.body),
                         );
                       }).toList(),
                       onChanged: (value) =>
@@ -533,62 +538,48 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 )
               : Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
-                    color: AppColors.cardBg,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppColors.border),
+                    color: AppColors.sageLight,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                    border: Border.all(
+                      color: AppColors.accent.withValues(alpha: 0.3),
+                    ),
                   ),
                   child: Text(
                     _selectedRole,
-                    style: const TextStyle(
-                        fontSize: 13, fontWeight: FontWeight.w500),
+                    style: AppTextStyles.label.copyWith(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
 
           if (_isEditMode) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.md),
             Row(
               children: [
                 Expanded(
-                  child: ElevatedButton(
+                  child: CustomButton(
+                    label: 'Save Changes',
+                    isLoading: _isLoading,
                     onPressed: _saveProfile,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    child: _isLoading
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              valueColor:
-                                  AlwaysStoppedAnimation<Color>(Colors.white),
-                            ),
-                          )
-                        : const Text('Save Changes'),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
-                  child: OutlinedButton(
+                  child: CustomButton(
+                    label: 'Cancel',
+                    type: CustomButtonType.outlined,
                     onPressed: () {
                       setState(() => _isEditMode = false);
                       final user = _auth.currentUser;
                       _name = user?.displayName ?? 'Alex Bennett';
                       _profileImageUrl = user?.photoURL;
                     },
-                    style: OutlinedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    child: const Text('Cancel'),
                   ),
                 ),
               ],
@@ -608,32 +599,54 @@ class _ProfileScreenState extends State<ProfileScreen> {
     required VoidCallback onTap,
     required Widget content,
   }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
-      ),
+    return OrbiragCard(
+      padding: EdgeInsets.zero,
       child: Column(
         children: [
-          ListTile(
+          InkWell(
             onTap: onTap,
-            leading: Icon(icon, color: AppColors.primary),
-            title: Text(
-              title,
-              style: const TextStyle(
-                fontWeight: FontWeight.w500,
-                fontSize: 15,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.md,
               ),
-            ),
-            trailing: Icon(
-              isExpanded ? Icons.expand_less : Icons.expand_more,
-              color: AppColors.textSecondary,
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(AppSpacing.xs),
+                    decoration: BoxDecoration(
+                      color: AppColors.sageLight,
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                    ),
+                    child: Icon(icon, color: AppColors.primary, size: 20),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: AppTextStyles.h3.copyWith(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    isExpanded ? Icons.expand_less : Icons.expand_more,
+                    color: AppColors.textSecondary,
+                  ),
+                ],
+              ),
             ),
           ),
           if (isExpanded)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                0,
+                AppSpacing.md,
+                AppSpacing.md,
+              ),
               child: content,
             ),
         ],
@@ -645,10 +658,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildEditProfileContent(List<String> roleLabels) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -658,14 +671,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               const Icon(Icons.person_outline,
                   color: AppColors.primary, size: 18),
-              const SizedBox(width: 8),
-              const Text(
+              const SizedBox(width: AppSpacing.xs),
+              Text(
                 'Profile Details',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
-                ),
+                style: AppTextStyles.h3.copyWith(fontSize: 14),
               ),
               const Spacer(),
               TextButton.icon(
@@ -679,22 +688,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.sm),
           TextField(
             controller: TextEditingController(text: _name),
             onChanged: (value) => _name = value,
+            style: AppTextStyles.body,
             decoration: const InputDecoration(
               labelText: 'Full Name',
-              border: OutlineInputBorder(),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.sm),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             decoration: BoxDecoration(
               border: Border.all(color: AppColors.border),
-              borderRadius: BorderRadius.circular(8),
-              color: AppColors.white,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              color: AppColors.cardBg,
             ),
             child: DropdownButtonHideUnderline(
               child: DropdownButton<String>(
@@ -703,71 +712,41 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 items: roleLabels.map((role) {
                   return DropdownMenuItem<String>(
                     value: role,
-                    child: Text(role),
+                    child: Text(role, style: AppTextStyles.body),
                   );
                 }).toList(),
                 onChanged: (value) => setState(() => _selectedRole = value!),
               ),
             ),
           ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: _pickImage,
-              icon: const Icon(Icons.photo_camera_outlined, size: 18),
-              label: const Text('Change Profile Photo'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                padding: const EdgeInsets.symmetric(vertical: 12),
-              ),
-            ),
+          const SizedBox(height: AppSpacing.md),
+          CustomButton(
+            label: 'Change Profile Photo',
+            icon: Icons.photo_camera_outlined,
+            type: CustomButtonType.secondary,
+            onPressed: _pickImage,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           Row(
             children: [
               Expanded(
-                child: OutlinedButton(
+                child: CustomButton(
+                  label: 'Cancel',
+                  type: CustomButtonType.outlined,
                   onPressed: () {
                     setState(() => _isEditMode = false);
                     final user = _auth.currentUser;
                     _name = user?.displayName ?? 'Alex Bennett';
                     _profileImageUrl = user?.photoURL;
                   },
-                  style: OutlinedButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  child: const Text('Cancel'),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: ElevatedButton(
+                child: CustomButton(
+                  label: 'Save',
+                  isLoading: _isLoading,
                   onPressed: _saveProfile,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  child: _isLoading
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor:
-                                AlwaysStoppedAnimation<Color>(Colors.white),
-                          ),
-                        )
-                      : const Text('Save'),
                 ),
               ),
             ],
@@ -783,43 +762,46 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Column(
       children: _notifications.map((notification) {
         return Container(
-          margin: const EdgeInsets.only(bottom: 10),
-          padding: const EdgeInsets.all(12),
+          margin: const EdgeInsets.only(bottom: AppSpacing.xs),
+          padding: const EdgeInsets.all(AppSpacing.md),
           decoration: BoxDecoration(
             color: AppColors.cardBg,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            border: Border.all(color: AppColors.border.withValues(alpha: 0.6)),
           ),
           child: Row(
             children: [
               Container(
-                width: 36,
-                height: 36,
+                width: 38,
+                height: 38,
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
+                  color: AppColors.sageLight,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: Icon(notification['icon'],
                     color: AppColors.primary, size: 18),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       notification['title'],
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w600, fontSize: 13),
+                      style: AppTextStyles.body.copyWith(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                      ),
                     ),
+                    const SizedBox(height: 2),
                     Text(
                       notification['message'],
-                      style: const TextStyle(
-                          fontSize: 12, color: AppColors.textSecondary),
+                      style: AppTextStyles.bodySmall,
                     ),
+                    const SizedBox(height: 2),
                     Text(
                       notification['time'],
-                      style: const TextStyle(
-                          fontSize: 10, color: AppColors.hintText),
+                      style: AppTextStyles.caption,
                     ),
                   ],
                 ),
@@ -842,10 +824,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
             : '0h';
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (_isLoadingStats)
           const Padding(
-            padding: EdgeInsets.only(bottom: 8),
+            padding: EdgeInsets.only(bottom: AppSpacing.sm),
             child: LinearProgressIndicator(
               minHeight: 2,
               color: AppColors.primary,
@@ -854,31 +837,43 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         Row(
           children: [
-            _buildStatCard('Total Hours', hoursStr,
-                Icons.access_time, AppColors.progressColor1),
-            const SizedBox(width: 8),
-            _buildStatCard('Papers Read', '$_papersRead',
-                Icons.menu_book, AppColors.progressColor2),
-            const SizedBox(width: 8),
-            _buildStatCard('Streak', streakStr,
-                Icons.local_fire_department, AppColors.warning),
+            _buildStatCard(
+              'Total Hours',
+              hoursStr,
+              Icons.access_time,
+              AppColors.accent,
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            _buildStatCard(
+              'Papers Read',
+              '$_papersRead',
+              Icons.menu_book,
+              AppColors.primary,
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            _buildStatCard(
+              'Streak',
+              streakStr,
+              Icons.local_fire_department,
+              AppColors.warning,
+            ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.lg),
 
-        const Text(
+        Text(
           'Weekly Activity',
-          style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+          style: AppTextStyles.h3.copyWith(fontSize: 14),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpacing.sm),
         _buildWeeklyActivityBarChart(),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.lg),
 
-        const Text(
+        Text(
           'Activity Overview',
-          style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+          style: AppTextStyles.h3.copyWith(fontSize: 14),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         _buildContributionGraph(),
       ],
     );
@@ -888,22 +883,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
       String label, String value, IconData icon, Color color) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+        padding: const EdgeInsets.symmetric(
+          vertical: AppSpacing.md,
+          horizontal: AppSpacing.xs,
+        ),
         decoration: BoxDecoration(
           color: AppColors.cardBg,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: AppColors.border.withValues(alpha: 0.7)),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border: Border.all(color: AppColors.border.withValues(alpha: 0.8)),
+          boxShadow: AppShadows.soft,
         ),
         child: Column(
           children: [
-            Icon(icon, color: color, size: 20),
-            const SizedBox(height: 4),
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.xs),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.12),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: color, size: 18),
+            ),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               value,
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              style: AppTextStyles.h2.copyWith(fontSize: 16),
             ),
             const SizedBox(height: 2),
             Text(
@@ -911,8 +917,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style:
-                  const TextStyle(fontSize: 10, color: AppColors.textSecondary),
+              style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w500),
             ),
           ],
         ),
@@ -940,79 +945,90 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final int maxSec =
         weekValues.fold(0, (prev, val) => val > prev ? val : prev);
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceAround,
-      children: days.asMap().entries.map((entry) {
-        final index = entry.key;
-        final dayName = entry.value;
-        final seconds = weekValues[index];
-        final isToday = (index + 1) == now.weekday;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.md,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.border.withValues(alpha: 0.8)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: days.asMap().entries.map((entry) {
+          final index = entry.key;
+          final dayName = entry.value;
+          final seconds = weekValues[index];
+          final isToday = (index + 1) == now.weekday;
 
-        final double barHeight = maxSec > 0 && seconds > 0
-            ? ((seconds / maxSec) * 72.0 + 8.0).clamp(8.0, 80.0)
-            : 6.0;
+          final double barHeight = maxSec > 0 && seconds > 0
+              ? ((seconds / maxSec) * 72.0 + 8.0).clamp(8.0, 80.0)
+              : 6.0;
 
-        final String tooltip = seconds >= 3600
-            ? '${(seconds / 3600.0).toStringAsFixed(1)}h'
-            : seconds >= 60
-                ? '${(seconds / 60).round()}m'
-                : '${seconds}s';
+          final String tooltip = seconds >= 3600
+              ? '${(seconds / 3600.0).toStringAsFixed(1)}h'
+              : seconds >= 60
+                  ? '${(seconds / 60).round()}m'
+                  : '${seconds}s';
 
-        return Tooltip(
-          message: '$dayName: $tooltip',
-          child: Column(
-            children: [
-              Container(
-                width: 24,
-                height: 80,
-                decoration: BoxDecoration(
-                  color: AppColors.cardBg,
-                  borderRadius: BorderRadius.circular(4),
-                  border: Border.all(
-                    color: isToday
-                        ? AppColors.primary.withValues(alpha: 0.3)
-                        : Colors.transparent,
-                    width: 1,
+          return Tooltip(
+            message: '$dayName: $tooltip',
+            child: Column(
+              children: [
+                Container(
+                  width: 24,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    color: AppColors.background,
+                    borderRadius: BorderRadius.circular(AppRadius.xs),
+                    border: Border.all(
+                      color: isToday
+                          ? AppColors.primary.withValues(alpha: 0.3)
+                          : Colors.transparent,
+                      width: 1,
+                    ),
+                  ),
+                  child: Stack(
+                    alignment: Alignment.bottomCenter,
+                    children: [
+                      Container(
+                        height: barHeight,
+                        decoration: BoxDecoration(
+                          gradient: seconds > 0
+                              ? const LinearGradient(
+                                  colors: [
+                                    AppColors.secondary,
+                                    AppColors.primary,
+                                  ],
+                                  begin: Alignment.bottomCenter,
+                                  end: Alignment.topCenter,
+                                )
+                              : null,
+                          color: seconds == 0
+                              ? AppColors.border.withValues(alpha: 0.5)
+                              : null,
+                          borderRadius: BorderRadius.circular(AppRadius.xs),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                child: Stack(
-                  alignment: Alignment.bottomCenter,
-                  children: [
-                    Container(
-                      height: barHeight,
-                      decoration: BoxDecoration(
-                        gradient: seconds > 0
-                            ? const LinearGradient(
-                                colors: [
-                                  AppColors.progressColor1,
-                                  AppColors.progressColor2,
-                                ],
-                                begin: Alignment.bottomCenter,
-                                end: Alignment.topCenter,
-                              )
-                            : null,
-                        color: seconds == 0
-                            ? AppColors.border.withValues(alpha: 0.6)
-                            : null,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                  ],
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  dayName,
+                  style: AppTextStyles.caption.copyWith(
+                    fontSize: 11,
+                    fontWeight: isToday ? FontWeight.bold : FontWeight.w500,
+                    color: isToday ? AppColors.primary : AppColors.textSecondary,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                dayName,
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
-                  color: isToday ? AppColors.primary : AppColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
-        );
-      }).toList(),
+              ],
+            ),
+          );
+        }).toList(),
+      ),
     );
   }
 
@@ -1040,25 +1056,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
 
     final levelColors = [
-      AppColors.cardBg,
-      AppColors.progressColor1.withValues(alpha: 0.25),
-      AppColors.progressColor1.withValues(alpha: 0.50),
-      AppColors.progressColor1.withValues(alpha: 0.75),
-      AppColors.progressColor1,
+      AppColors.background,
+      const Color(0xFFD6E3D8),
+      const Color(0xFFA5C2A9),
+      AppColors.accent,
+      AppColors.primary,
     ];
 
     Color getCellColor(DateTime date) {
       if (date.year != currentYear) return Colors.transparent;
       if (date.isAfter(now)) {
-        return AppColors.cardBg.withValues(alpha: 0.4);
+        return AppColors.background.withValues(alpha: 0.4);
       }
       final key =
           "${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}";
       if (!_activeDates.contains(key) && !_activeDatesDetail.containsKey(key)) {
-        return AppColors.cardBg;
+        return AppColors.background;
       }
       final sec = (_activeDatesDetail[key] as num?)?.toInt() ?? 60;
-      if (sec <= 0) return AppColors.cardBg;
+      if (sec <= 0) return AppColors.background;
       if (sec < 900) return levelColors[1];
       if (sec < 2700) return levelColors[2];
       if (sec < 5400) return levelColors[3];
@@ -1066,11 +1082,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
 
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.border.withValues(alpha: 0.8)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1089,7 +1105,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       width: boxSize + boxMargin * 2,
                       child: Text(
                         label,
-                        style: const TextStyle(
+                        style: AppTextStyles.caption.copyWith(
                           fontSize: 9,
                           fontWeight: FontWeight.w600,
                           color: AppColors.textSecondary,
@@ -1157,7 +1173,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.sm),
 
           // Legend and summary footer
           Row(
@@ -1165,17 +1181,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               Text(
                 '${_activeDates.length} active ${_activeDates.length == 1 ? "day" : "days"} in $currentYear',
-                style: const TextStyle(
-                  fontSize: 10,
+                style: AppTextStyles.caption.copyWith(
                   fontWeight: FontWeight.w500,
-                  color: AppColors.textSecondary,
                 ),
               ),
               Row(
                 children: [
-                  const Text('Less ',
-                      style: TextStyle(
-                          fontSize: 8, color: AppColors.textSecondary)),
+                  Text('Less ',
+                      style: AppTextStyles.caption.copyWith(fontSize: 8)),
                   ...levelColors.map((color) => Container(
                         width: 9,
                         height: 9,
@@ -1189,9 +1202,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
                         ),
                       )),
-                  const Text(' More',
-                      style: TextStyle(
-                          fontSize: 8, color: AppColors.textSecondary)),
+                  Text(' More',
+                      style: AppTextStyles.caption.copyWith(fontSize: 8)),
                 ],
               ),
             ],
@@ -1222,21 +1234,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
           title: 'Data Security',
           description: 'Your data is encrypted and stored securely.',
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.xs),
         _buildPrivacyItem(
           icon: Icons.shield,
           title: 'Privacy Policy',
           description: 'Read how we handle your data.',
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.xs),
         _buildPrivacyItem(
           icon: Icons.download,
           title: 'Download Data',
           description: 'Export your data in machine-readable format.',
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.xs),
         _buildPrivacyItem(
-          icon: Icons.delete,
+          icon: Icons.delete_outline,
           title: 'Delete Account',
           description: 'Permanently delete your account.',
           isDanger: true,
@@ -1252,11 +1264,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     bool isDanger = false,
   }) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(10),
-        border: isDanger ? Border.all(color: AppColors.error) : null,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(
+          color: isDanger
+              ? AppColors.error.withValues(alpha: 0.5)
+              : AppColors.border.withValues(alpha: 0.6),
+        ),
       ),
       child: Row(
         children: [
@@ -1266,37 +1282,41 @@ class _ProfileScreenState extends State<ProfileScreen> {
             decoration: BoxDecoration(
               color: isDanger
                   ? AppColors.error.withValues(alpha: 0.1)
-                  : AppColors.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(8),
+                  : AppColors.sageLight,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
-            child: Icon(icon,
-                color: isDanger ? AppColors.error : AppColors.primary,
-                size: 18),
+            child: Icon(
+              icon,
+              color: isDanger ? AppColors.error : AppColors.primary,
+              size: 18,
+            ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
-                  style: TextStyle(
+                  style: AppTextStyles.body.copyWith(
                     fontWeight: FontWeight.w600,
                     fontSize: 13,
                     color: isDanger ? AppColors.error : AppColors.textPrimary,
                   ),
                 ),
+                const SizedBox(height: 2),
                 Text(
                   description,
-                  style: const TextStyle(
-                      fontSize: 12, color: AppColors.textSecondary),
+                  style: AppTextStyles.bodySmall,
                 ),
               ],
             ),
           ),
-          Icon(Icons.chevron_right,
-              color: isDanger ? AppColors.error : AppColors.textSecondary,
-              size: 18),
+          Icon(
+            Icons.chevron_right,
+            color: isDanger ? AppColors.error : AppColors.textSecondary,
+            size: 18,
+          ),
         ],
       ),
     );
@@ -1308,22 +1328,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Your first step into research.',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
-          ),
+          style: AppTextStyles.h3.copyWith(fontSize: 14),
         ),
-        const SizedBox(height: 8),
-        const Text(
+        const SizedBox(height: AppSpacing.xs),
+        Text(
           'Orbirag is an AI research mentor for students who don\'t know '
           'where to start — no experience needed, no question too basic.',
-          style: TextStyle(
-              fontSize: 13, color: AppColors.textSecondary, height: 1.5),
+          style: AppTextStyles.bodySmall.copyWith(height: 1.5),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.md),
         _buildAboutFeature('🎯', 'Scope Your Topic',
             'Turn a vague idea into a clear research question.'),
         _buildAboutFeature('📚', 'Find & Understand Papers',
@@ -1336,9 +1351,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             'Build a personal library of saved papers.'),
         _buildAboutFeature(
             '📝', 'Word Counter', 'Track your writing length as you go.'),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.sm),
         const Divider(),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.xs),
         Center(
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
@@ -1348,10 +1363,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 MaterialPageRoute(builder: (_) => const AdminScreen()),
               );
             },
-            child: const Text(
+            child: Text(
               'Orbirag · v1.0',
-              style: TextStyle(
-                fontSize: 12,
+              style: AppTextStyles.caption.copyWith(
                 color: AppColors.textSecondary,
               ),
             ),
@@ -1363,25 +1377,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildAboutFeature(String emoji, String title, String description) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(emoji, style: const TextStyle(fontSize: 16)),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w600, fontSize: 13),
+                  style: AppTextStyles.body.copyWith(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                  ),
                 ),
                 Text(
                   description,
-                  style: const TextStyle(
-                      fontSize: 12, color: AppColors.textSecondary),
+                  style: AppTextStyles.bodySmall,
                 ),
               ],
             ),

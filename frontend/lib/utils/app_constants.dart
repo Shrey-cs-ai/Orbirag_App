@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
 /// Static strings, route names and reusable text styles.
@@ -187,8 +186,8 @@ class AppShadows {
 class AppTextStyles {
   AppTextStyles._();
 
-  // CORE TYPOGRAPHY HIERARCHY (Powered by Manrope)
-  static TextStyle get h1 => GoogleFonts.manrope(
+  // CORE TYPOGRAPHY HIERARCHY
+  static const TextStyle h1 = TextStyle(
     fontSize: 28,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
@@ -196,7 +195,7 @@ class AppTextStyles {
     height: 1.25,
   );
 
-  static TextStyle get h2 => GoogleFonts.manrope(
+  static const TextStyle h2 = TextStyle(
     fontSize: 22,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
@@ -204,7 +203,7 @@ class AppTextStyles {
     height: 1.3,
   );
 
-  static TextStyle get h3 => GoogleFonts.manrope(
+  static const TextStyle h3 = TextStyle(
     fontSize: 18,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
@@ -212,35 +211,35 @@ class AppTextStyles {
     height: 1.35,
   );
 
-  static TextStyle get bodyLarge => GoogleFonts.manrope(
+  static const TextStyle bodyLarge = TextStyle(
     fontSize: 16,
     fontWeight: FontWeight.w400,
     color: AppColors.textPrimary,
     height: 1.5,
   );
 
-  static TextStyle get body => GoogleFonts.manrope(
+  static const TextStyle body = TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w400,
     color: AppColors.textPrimary,
     height: 1.45,
   );
 
-  static TextStyle get bodySmall => GoogleFonts.manrope(
+  static const TextStyle bodySmall = TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w400,
     color: AppColors.textSecondary,
     height: 1.4,
   );
 
-  static TextStyle get caption => GoogleFonts.manrope(
+  static const TextStyle caption = TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w500,
     color: AppColors.textSecondary,
     height: 1.35,
   );
 
-  static TextStyle get label => GoogleFonts.manrope(
+  static const TextStyle label = TextStyle(
     fontSize: 11,
     fontWeight: FontWeight.w600,
     color: AppColors.textSecondary,
@@ -248,182 +247,195 @@ class AppTextStyles {
   );
 
   // LEGACY ALIASES (Retained for 100% Backwards Compatibility)
-  static TextStyle get heading => h1;
-  static TextStyle get headingLarge => h1;
-  static TextStyle get headingSmall => h3;
+  static const TextStyle heading = TextStyle(
+    fontSize: 24,
+    fontWeight: FontWeight.w700,
+    color: AppColors.textPrimary,
+  );
 
-  static TextStyle get subheading => GoogleFonts.manrope(
+  static const TextStyle headingLarge = TextStyle(
+    fontSize: 28,
+    fontWeight: FontWeight.w700,
+    color: AppColors.textPrimary,
+    letterSpacing: -0.5,
+  );
+
+  static const TextStyle headingSmall = TextStyle(
+    fontSize: 20,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textPrimary,
+  );
+
+  static const TextStyle subheading = TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w400,
     color: AppColors.textSecondary,
-    height: 1.4,
   );
 
-  static TextStyle get subheadingLarge => GoogleFonts.manrope(
+  static const TextStyle subheadingLarge = TextStyle(
     fontSize: 16,
     fontWeight: FontWeight.w400,
     color: AppColors.textSecondary,
-    height: 1.4,
   );
 
-  static TextStyle get inputLabel => GoogleFonts.manrope(
+  static const TextStyle inputLabel = TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
   );
 
-  static TextStyle get inputText => GoogleFonts.manrope(
+  static const TextStyle inputText = TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w400,
     color: AppColors.textPrimary,
   );
 
-  static TextStyle get hintText => GoogleFonts.manrope(
+  static const TextStyle hintText = TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w400,
     color: AppColors.hintText,
   );
 
-  static TextStyle get button => GoogleFonts.manrope(
+  static const TextStyle button = TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w600,
     color: Colors.white,
     letterSpacing: 0.3,
   );
 
-  static TextStyle get buttonSmall => GoogleFonts.manrope(
+  static const TextStyle buttonSmall = TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w600,
     color: Colors.white,
   );
 
-  static TextStyle get link => GoogleFonts.manrope(
+  static const TextStyle link = TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w600,
     color: AppColors.primary,
     decoration: TextDecoration.underline,
   );
 
-  static TextStyle get chatMessage => GoogleFonts.manrope(
+  static const TextStyle chatMessage = TextStyle(
     fontSize: 15,
     height: 1.45,
     color: AppColors.textPrimary,
   );
 
-  static TextStyle get chatUserMessage => GoogleFonts.manrope(
+  static const TextStyle chatUserMessage = TextStyle(
     fontSize: 15,
     height: 1.45,
     color: Colors.white,
   );
 
-  static TextStyle get chatTime => GoogleFonts.manrope(
+  static const TextStyle chatTime = TextStyle(
     fontSize: 10,
     color: AppColors.textSecondary,
   );
 
-  static TextStyle get statNumber => GoogleFonts.manrope(
+  static const TextStyle statNumber = TextStyle(
     fontSize: 18,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
   );
 
-  static TextStyle get statLabel => GoogleFonts.manrope(
+  static const TextStyle statLabel = TextStyle(
     fontSize: 11,
     color: AppColors.textSecondary,
   );
 
-  static TextStyle get paperTitle => GoogleFonts.manrope(
+  static const TextStyle paperTitle = TextStyle(
     fontSize: 16,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
   );
 
-  static TextStyle get paperCategory => GoogleFonts.manrope(
+  static const TextStyle paperCategory = TextStyle(
     fontSize: 11,
     fontWeight: FontWeight.w600,
     color: AppColors.textSecondary,
   );
 
-  static TextStyle get paperAuthors => GoogleFonts.manrope(
+  static const TextStyle paperAuthors = TextStyle(
     fontSize: 13,
     color: AppColors.textSecondary,
     height: 1.3,
   );
 
-  static TextStyle get noteTitle => GoogleFonts.manrope(
+  static const TextStyle noteTitle = TextStyle(
     fontSize: 16,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
   );
 
-  static TextStyle get noteContent => GoogleFonts.manrope(
+  static const TextStyle noteContent = TextStyle(
     fontSize: 13,
     color: AppColors.textSecondary,
     height: 1.4,
   );
 
-  static TextStyle get noteDate => GoogleFonts.manrope(
+  static const TextStyle noteDate = TextStyle(
     fontSize: 11,
     color: AppColors.hintText,
   );
 
-  static TextStyle get citationTitle => GoogleFonts.manrope(
+  static const TextStyle citationTitle = TextStyle(
     fontSize: 18,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
   );
 
-  static TextStyle get citationContent => GoogleFonts.manrope(
+  static const TextStyle citationContent = TextStyle(
     fontSize: 14,
     height: 1.5,
     color: AppColors.textPrimary,
   );
 
-  static TextStyle get wordCounterHeader => GoogleFonts.manrope(
+  static const TextStyle wordCounterHeader = TextStyle(
     fontSize: 26,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
   );
 
-  static TextStyle get wordCounterSubheader => GoogleFonts.manrope(
+  static const TextStyle wordCounterSubheader = TextStyle(
     fontSize: 14,
     color: AppColors.textSecondary,
   );
 
-  static TextStyle get wordCounterNumber => GoogleFonts.manrope(
+  static const TextStyle wordCounterNumber = TextStyle(
     fontSize: 22,
     fontWeight: FontWeight.w700,
   );
 
-  static TextStyle get voiceStatus => GoogleFonts.manrope(
+  static const TextStyle voiceStatus = TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w500,
   );
 
-  static TextStyle get voiceTranscript => GoogleFonts.manrope(
+  static const TextStyle voiceTranscript = TextStyle(
     fontSize: 18,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
     height: 1.3,
   );
 
-  static TextStyle get onboardingTitle => GoogleFonts.manrope(
+  static const TextStyle onboardingTitle = TextStyle(
     fontSize: 26,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
   );
 
-  static TextStyle get onboardingSubtitle => GoogleFonts.manrope(
+  static const TextStyle onboardingSubtitle = TextStyle(
     fontSize: 15,
     color: AppColors.textSecondary,
   );
 
-  static TextStyle get onboardingRole => GoogleFonts.manrope(
+  static const TextStyle onboardingRole = TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w500,
   );
 
-  static TextStyle get onboardingRoleSelected => GoogleFonts.manrope(
+  static const TextStyle onboardingRoleSelected = TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w600,
     color: AppColors.primary,

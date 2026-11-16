@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../utils/app_colors.dart';
+import '../utils/app_constants.dart';
 import '../utils/firebase_auth_service.dart';
 import '../services/user_state_service.dart';
 import '../services/recommendation_service.dart';
@@ -7,6 +8,8 @@ import '../services/search_service.dart';
 import '../services/papers_service.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/bottom_nav_bar.dart';
+import '../widgets/orbirag_card.dart';
+import '../widgets/custom_button.dart';
 import 'paper_orbit_screen.dart';
 import 'paper_reader_screen.dart';
 import 'voice_input_screen.dart';
@@ -229,7 +232,8 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: AppColors.background,
       drawer: const AppDrawer(),
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.background,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: Builder(
           builder: (context) => IconButton(
@@ -237,20 +241,18 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: () => Scaffold.of(context).openDrawer(),
           ),
         ),
-        title: const Text(
+        title: Text(
           "Orbirag",
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-          ),
+          style: AppTextStyles.h2.copyWith(fontSize: 19),
         ),
         centerTitle: true,
         actions: [
           IconButton(
             icon: const Icon(
               Icons.auto_awesome_outlined,
-              color: AppColors.textPrimary,
+              color: AppColors.primary,
             ),
+            tooltip: "Paper Orbit",
             onPressed: () {
               Navigator.push(
                 context,
@@ -265,7 +267,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: CircularProgressIndicator(color: AppColors.primary),
             )
           : SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xl),
               child: _isFirstTimeUser
                   ? _buildFirstTimeView(greeting)
                   : _buildReturningUserView(greeting),
@@ -283,67 +285,66 @@ class _HomeScreenState extends State<HomeScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          "$greeting, $_firstName",
-          style: const TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-          ),
+          "$greeting, $_firstName 👋",
+          style: AppTextStyles.h1,
         ),
-        const SizedBox(height: 4),
-        const Text(
-          "Let's find your first research topic.",
-          style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          "Welcome to your research workspace. Where would you like to start?",
+          style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpacing.lg),
 
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border),
-          ),
+        // Search Bar Card
+        OrbiragCard.flat(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
           child: Row(
             children: [
-              const Icon(Icons.search,
-                  size: 20, color: AppColors.textSecondary),
-              const SizedBox(width: 8),
+              const Icon(Icons.search, size: 20, color: AppColors.textSecondary),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: TextField(
                   controller: _searchController,
-                  decoration: const InputDecoration(
-                    hintText: "Search papers, topics, or authors",
+                  style: AppTextStyles.body,
+                  decoration: InputDecoration(
+                    hintText: "Search papers, topics, or authors...",
                     border: InputBorder.none,
-                    hintStyle: TextStyle(
-                        fontSize: 14, color: AppColors.hintText),
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    filled: false,
+                    contentPadding: EdgeInsets.zero,
+                    hintStyle: AppTextStyles.hintText,
                   ),
                   onSubmitted: _performSearch,
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.mic,
-                    size: 20, color: AppColors.primary),
+                icon: const Icon(Icons.mic, size: 20, color: AppColors.primary),
+                tooltip: "Voice search",
                 onPressed: _openVoiceSearch,
+              ),
+              IconButton(
+                icon: const Icon(Icons.arrow_forward, size: 20, color: AppColors.primary),
+                tooltip: "Search",
+                onPressed: () => _performSearch(_searchController.text),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
 
-        // Hint
+        // Search Hint
         Row(
           children: [
-            const Text(
+            Text(
               "Not sure what to search? ",
-              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              style: AppTextStyles.caption,
             ),
             GestureDetector(
               onTap: _startResearch,
-              child: const Text(
+              child: Text(
                 "Try topic ideas →",
-                style: TextStyle(
-                  fontSize: 12,
+                style: AppTextStyles.caption.copyWith(
                   fontWeight: FontWeight.w600,
                   color: AppColors.primary,
                 ),
@@ -351,157 +352,174 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpacing.xl),
 
-        // Hero Card
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF1E3A8A), Color(0xFF1B2A57)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(18),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF1E3A8A).withValues(alpha: 0.2),
-                blurRadius: 12,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
+        // Hero 1: Primary Action (Start Topic Scoping)
+        OrbiragCard.primary(
+          padding: const EdgeInsets.all(AppSpacing.xl),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.auto_awesome, size: 14, color: Colors.white),
+                    const SizedBox(width: 6),
+                    Text(
+                      "GUIDED RESEARCH",
+                      style: AppTextStyles.label.copyWith(color: Colors.white),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
                 "Start Your First Research Topic",
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                  height: 1.3,
+                style: AppTextStyles.h2.copyWith(color: Colors.white, height: 1.25),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                "Formulate your research question and discover validated papers with step-by-step AI guidance.",
+                style: AppTextStyles.body.copyWith(
+                  color: Colors.white.withValues(alpha: 0.85),
+                  height: 1.45,
                 ),
               ),
-              const SizedBox(height: 10),
-              const Text(
-                "Formulate your research question and find validated papers with step-by-step guidance.",
-                style: TextStyle(
-                  fontSize: 13,
-                  color: Colors.white70,
-                  height: 1.5,
-                ),
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: _startResearch,
-                  icon: const Icon(Icons.arrow_forward, size: 18),
-                  label: const Text(
-                    "Start Topic Scoping",
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                    ),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: const Color(0xFF1E3A8A),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    elevation: 0,
-                  ),
-                ),
+              const SizedBox(height: AppSpacing.lg),
+              CustomButton(
+                label: "Start Topic Scoping →",
+                onPressed: _startResearch,
+                backgroundColor: Colors.white,
+                textColor: AppColors.primary,
               ),
             ],
           ),
         ),
-        const SizedBox(height: 28),
+        const SizedBox(height: AppSpacing.md),
+
+        // Hero 2: Primary Action (Ask Ori)
+        OrbiragCard(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const OriChatScreen()),
+            );
+          },
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          borderColor: AppColors.secondary.withValues(alpha: 0.35),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: AppColors.lightPurple,
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+                child: const Icon(Icons.chat_bubble_outline, color: AppColors.secondary, size: 24),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Have a Question? Ask Ori",
+                      style: AppTextStyles.h3.copyWith(fontSize: 16),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      "Your conversational AI research copilot for summaries, gaps, and citations.",
+                      style: AppTextStyles.bodySmall,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              const Icon(Icons.arrow_forward_ios, size: 14, color: AppColors.textSecondary),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xl),
 
         // Explore Section
-        const Text(
-          "Explore What Orbirag Can Do",
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-          ),
+        Text(
+          "EXPLORE WHAT ORBIRAG CAN DO",
+          style: AppTextStyles.label.copyWith(color: AppColors.textSecondary),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpacing.md),
 
         _buildExploreItem(
-          icon: Icons.search,
-          iconColor: const Color(0xFF3B82F6),
-          iconBg: const Color(0xFFDBEAFE),
+          icon: Icons.search_outlined,
+          iconColor: AppColors.accent,
+          iconBg: AppColors.sageLight,
           title: "Find papers in seconds",
-          subtitle: "Semantic search across 200M+ academic sources",
+          subtitle: "Semantic search across 200M+ academic peer-reviewed sources.",
           onTap: () => Navigator.push(
             context,
-            MaterialPageRoute(
-                builder: (_) => const LiteratureRetrievalScreen()),
+            MaterialPageRoute(builder: (_) => const LiteratureRetrievalScreen()),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpacing.md),
         _buildExploreItem(
-          icon: Icons.menu_book,
-          iconColor: const Color(0xFF8B5CF6),
-          iconBg: const Color(0xFFEDE9FE),
+          icon: Icons.menu_book_outlined,
+          iconColor: AppColors.secondary,
+          iconBg: AppColors.lightPurple,
           title: "Understand any paper",
-          subtitle: "Summarize findings and methodologies",
+          subtitle: "Deconstruct methodologies, summarize findings, and extract insights.",
           onTap: () => Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => const PaperOrbitScreen()),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpacing.md),
         _buildExploreItem(
-          icon: Icons.edit_note,
-          iconColor: const Color(0xFF10B981),
-          iconBg: const Color(0xFFD1FAE5),
+          icon: Icons.edit_note_outlined,
+          iconColor: AppColors.primary,
+          iconBg: AppColors.cardBg,
           title: "Guided review writer",
-          subtitle: "Draft literature synthesis with auto-references",
+          subtitle: "Synthesize literature notes with auto-generated formatted references.",
           onTap: () => Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => const MyNotesScreen()),
           ),
         ),
-        const SizedBox(height: 28),
+        const SizedBox(height: AppSpacing.xl),
 
         // Research Tools
-        const Text(
-          "Research Tools",
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-          ),
+        Text(
+          "RESEARCH TOOLS",
+          style: AppTextStyles.label.copyWith(color: AppColors.textSecondary),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpacing.md),
 
         GridView.count(
           crossAxisCount: 2,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 1.3,
+          mainAxisSpacing: AppSpacing.md,
+          crossAxisSpacing: AppSpacing.md,
+          childAspectRatio: 1.35,
           children: [
             _toolCard(
-              icon: Icons.travel_explore,
+              icon: Icons.travel_explore_outlined,
               title: "Guided Topic\nScoping",
               onTap: _startResearch,
             ),
             _toolCard(
-              icon: Icons.format_quote,
+              icon: Icons.format_quote_outlined,
               title: "Citation\nGenerator",
               onTap: () => Navigator.push(
                 context,
-                MaterialPageRoute(
-                    builder: (_) => const CitationGeneratorScreen()),
+                MaterialPageRoute(builder: (_) => const CitationGeneratorScreen()),
               ),
             ),
             _toolCard(
@@ -509,17 +527,15 @@ class _HomeScreenState extends State<HomeScreen> {
               title: "Plagiarism\nCheck",
               onTap: () => Navigator.push(
                 context,
-                MaterialPageRoute(
-                    builder: (_) => const PlagiarismCheckScreen()),
+                MaterialPageRoute(builder: (_) => const PlagiarismCheckScreen()),
               ),
             ),
             _toolCard(
-              icon: Icons.bookmark_border,
+              icon: Icons.bookmark_border_outlined,
               title: "Saved\nPapers",
               onTap: () => Navigator.push(
                 context,
-                MaterialPageRoute(
-                    builder: (_) => const SavedPapersScreen()),
+                MaterialPageRoute(builder: (_) => const SavedPapersScreen()),
               ),
             ),
           ],
@@ -535,57 +551,52 @@ class _HomeScreenState extends State<HomeScreen> {
       children: [
         Text(
           "$greeting, $_firstName",
-          style: const TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-          ),
+          style: AppTextStyles.h1,
         ),
-        const SizedBox(height: 4),
-        const Text(
-          "Ready to advance your research?",
-          style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          "Ready to advance your literature exploration?",
+          style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpacing.lg),
 
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border),
-          ),
+        // Search Bar Card
+        OrbiragCard.flat(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
           child: Row(
             children: [
-              const Icon(Icons.auto_awesome,
-                  size: 18, color: AppColors.primary),
-              const SizedBox(width: 8),
+              const Icon(Icons.auto_awesome, size: 18, color: AppColors.primary),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: TextField(
                   controller: _searchController,
-                  decoration: const InputDecoration(
+                  style: AppTextStyles.body,
+                  decoration: InputDecoration(
                     hintText: "Search paper by title or keywords...",
                     border: InputBorder.none,
-                    hintStyle: TextStyle(
-                        fontSize: 14, color: AppColors.hintText),
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    filled: false,
+                    contentPadding: EdgeInsets.zero,
+                    hintStyle: AppTextStyles.hintText,
                   ),
                   onSubmitted: _performSearch,
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.mic,
-                    size: 20, color: AppColors.primary),
+                icon: const Icon(Icons.mic, size: 20, color: AppColors.primary),
+                tooltip: "Voice search",
                 onPressed: _openVoiceSearch,
               ),
               IconButton(
-                icon: const Icon(Icons.arrow_forward,
-                    size: 20, color: AppColors.primary),
+                icon: const Icon(Icons.arrow_forward, size: 20, color: AppColors.primary),
+                tooltip: "Search",
                 onPressed: () => _performSearch(_searchController.text),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpacing.lg),
 
         // Continue Research or Start New Topic Card
         if (_hasActiveResearch)
@@ -593,29 +604,81 @@ class _HomeScreenState extends State<HomeScreen> {
         else
           _buildStartNewTopicCard(),
 
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.md),
 
-        // ── Continue Reading card ──────────────────────────
+        // Ask Ori Quick Banner
+        OrbiragCard(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const OriChatScreen()),
+            );
+          },
+          padding: const EdgeInsets.all(AppSpacing.md),
+          borderColor: AppColors.secondary.withValues(alpha: 0.25),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: AppColors.lightPurple,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                ),
+                child: const Icon(Icons.chat_bubble_outline, color: AppColors.secondary, size: 20),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Ask Ori AI Copilot",
+                      style: AppTextStyles.h3.copyWith(fontSize: 15),
+                    ),
+                    Text(
+                      "Brainstorm research gaps or discuss methodologies",
+                      style: AppTextStyles.bodySmall,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: AppColors.primary,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
+                child: Text(
+                  "Ask Ori",
+                  style: AppTextStyles.caption.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        const SizedBox(height: AppSpacing.md),
+
+        // Continue Reading card
         if (_continueReadingPaper != null)
           _buildContinueReadingCard(_continueReadingPaper!),
 
-        const SizedBox(height: 28),
+        const SizedBox(height: AppSpacing.xl),
 
-        // Recommended
+        // Recommended Papers Section Header
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
+            Text(
               "RECOMMENDED FOR YOU",
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textSecondary,
-                letterSpacing: 0.5,
-              ),
+              style: AppTextStyles.label.copyWith(color: AppColors.textSecondary),
             ),
-            TextButton(
-              onPressed: () {
+            GestureDetector(
+              onTap: () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -625,17 +688,21 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 );
               },
-              child: const Text(
-                "View all",
-                style: TextStyle(fontSize: 13, color: AppColors.primary),
+              child: Text(
+                "View all →",
+                style: AppTextStyles.caption.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primary,
+                ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
 
+        // Recommendations horizontal scroll
         SizedBox(
-          height: 148,
+          height: 165,
           child: _loadingRecommendations
               ? const Center(
                   child: CircularProgressIndicator(color: AppColors.primary),
@@ -643,61 +710,51 @@ class _HomeScreenState extends State<HomeScreen> {
               : _recommendations.isEmpty
                   ? Center(
                       child: Text(
-                        "Search or save papers to get recommendations",
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
+                        "Search or save papers to get personalized recommendations",
+                        style: AppTextStyles.bodySmall,
                       ),
                     )
                   : ListView.separated(
                       scrollDirection: Axis.horizontal,
                       itemCount: _recommendations.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 12),
+                      separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.md),
                       itemBuilder: (context, index) {
                         final paper = _recommendations[index];
                         return _recommendedPaperCard(paper);
                       },
                     ),
         ),
-        const SizedBox(height: 28),
+        const SizedBox(height: AppSpacing.xl),
 
-        // Research Tools
-        const Text(
+        // Research Tools Section
+        Text(
           "RESEARCH TOOLS",
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textSecondary,
-            letterSpacing: 0.5,
-          ),
+          style: AppTextStyles.label.copyWith(color: AppColors.textSecondary),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpacing.md),
 
         GridView.count(
           crossAxisCount: 2,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 1.4,
+          mainAxisSpacing: AppSpacing.md,
+          crossAxisSpacing: AppSpacing.md,
+          childAspectRatio: 1.35,
           children: [
             _toolCard(
-              icon: Icons.travel_explore,
+              icon: Icons.travel_explore_outlined,
               title: "Guided Topic\nScoping",
               onTap: () => Navigator.push(
                 context,
-                MaterialPageRoute(
-                    builder: (_) => const GuidedTopicScopingScreen()),
+                MaterialPageRoute(builder: (_) => const GuidedTopicScopingScreen()),
               ),
             ),
             _toolCard(
-              icon: Icons.format_quote,
+              icon: Icons.format_quote_outlined,
               title: "Citation\nGenerator",
               onTap: () => Navigator.push(
                 context,
-                MaterialPageRoute(
-                    builder: (_) => const CitationGeneratorScreen()),
+                MaterialPageRoute(builder: (_) => const CitationGeneratorScreen()),
               ),
             ),
             _toolCard(
@@ -705,17 +762,15 @@ class _HomeScreenState extends State<HomeScreen> {
               title: "Plagiarism\nCheck",
               onTap: () => Navigator.push(
                 context,
-                MaterialPageRoute(
-                    builder: (_) => const PlagiarismCheckScreen()),
+                MaterialPageRoute(builder: (_) => const PlagiarismCheckScreen()),
               ),
             ),
             _toolCard(
-              icon: Icons.bookmark_border,
+              icon: Icons.bookmark_border_outlined,
               title: "Saved\nPapers",
               onTap: () => Navigator.push(
                 context,
-                MaterialPageRoute(
-                    builder: (_) => const SavedPapersScreen()),
+                MaterialPageRoute(builder: (_) => const SavedPapersScreen()),
               ),
             ),
           ],
@@ -734,57 +789,42 @@ class _HomeScreenState extends State<HomeScreen> {
     required String subtitle,
     required VoidCallback onTap,
   }) {
-    return InkWell(
+    return OrbiragCard(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: iconBg,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(icon, color: iconColor, size: 22),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: iconBg,
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textSecondary,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
+            child: Icon(icon, color: iconColor, size: 22),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: AppTextStyles.h3.copyWith(fontSize: 15),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: AppTextStyles.bodySmall,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ),
-            const Icon(Icons.arrow_forward_ios,
-                size: 14, color: AppColors.textSecondary),
-          ],
-        ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          const Icon(Icons.arrow_forward_ios, size: 14, color: AppColors.textSecondary),
+        ],
       ),
     );
   }
@@ -808,101 +848,82 @@ class _HomeScreenState extends State<HomeScreen> {
     final progressPercent = (_lastResearchProgress * 100).round();
     final timeAgo = _formatTimeAgo(_lastResearchTime);
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
+    return OrbiragCard(
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.play_circle_outline,
-                  size: 18, color: AppColors.primary),
-              const SizedBox(width: 6),
-              const Text(
-                "CONTINUE RESEARCH",
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primary,
-                ),
+              const Icon(Icons.play_circle_outline, size: 18, color: AppColors.primary),
+              const SizedBox(width: AppSpacing.xs),
+              Text(
+                "ACTIVE RESEARCH TOPIC",
+                style: AppTextStyles.label.copyWith(color: AppColors.primary),
               ),
               const Spacer(),
               Text(
-                "Last searched: $timeAgo",
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: AppColors.textSecondary,
-                ),
+                "Active $timeAgo",
+                style: AppTextStyles.caption,
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
+          // Prominent readable topic title with proper wrapping
           Text(
-            "Topic: $_lastResearchTopic",
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
-            ),
+            _lastResearchTopic,
+            style: AppTextStyles.h2.copyWith(fontSize: 18, height: 1.3),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           Row(
             children: [
-              const Text(
-                "Research Progress",
-                style: TextStyle(
-                    fontSize: 12, color: AppColors.textSecondary),
+              Text(
+                "Exploration Progress",
+                style: AppTextStyles.bodySmall,
               ),
               const Spacer(),
-              Text(
-                "$progressPercent%",
-                style: const TextStyle(
-                    fontSize: 12, fontWeight: FontWeight.w600),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: AppColors.sageLight,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
+                child: Text(
+                  "$progressPercent%",
+                  style: AppTextStyles.caption.copyWith(
+                    color: AppColors.success,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpacing.xs),
           ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(AppRadius.xs),
             child: LinearProgressIndicator(
               value: _lastResearchProgress.clamp(0.0, 1.0),
-              backgroundColor: AppColors.cardBg,
-              color: AppColors.primary,
+              backgroundColor: AppColors.border,
+              color: AppColors.accent,
               minHeight: 6,
             ),
           ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => LiteratureRetrievalScreen(
-                      initialQuery: _lastResearchTopic,
-                    ),
+          const SizedBox(height: AppSpacing.lg),
+          CustomButton(
+            label: "Resume Research",
+            icon: Icons.play_arrow,
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => LiteratureRetrievalScreen(
+                    initialQuery: _lastResearchTopic,
                   ),
-                );
-              },
-              icon: const Icon(Icons.play_arrow, size: 16),
-              label: const Text("Resume Research"),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
                 ),
-                elevation: 0,
-              ),
-            ),
+              );
+            },
           ),
         ],
       ),
@@ -910,74 +931,41 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildStartNewTopicCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
+    return OrbiragCard(
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.lightbulb_outline,
-                  size: 18, color: AppColors.primary),
-              SizedBox(width: 6),
+              const Icon(Icons.lightbulb_outline, size: 18, color: AppColors.primary),
+              const SizedBox(width: AppSpacing.xs),
               Text(
                 "START A NEW TOPIC",
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primary,
-                ),
+                style: AppTextStyles.label.copyWith(color: AppColors.primary),
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          const Text(
-            "Start a new topic",
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
-            ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            "Discover New Literature & Hypotheses",
+            style: AppTextStyles.h2.copyWith(fontSize: 18),
           ),
-          const SizedBox(height: 4),
-          const Text(
-            "Search for papers, then tap Save to build your library.",
-            style: TextStyle(
-              fontSize: 13,
-              color: AppColors.textSecondary,
-              height: 1.4,
-            ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            "Search for papers across global repositories, then save items to build your research library.",
+            style: AppTextStyles.bodySmall,
           ),
-          const SizedBox(height: 14),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const LiteratureRetrievalScreen(),
-                  ),
-                );
-              },
-              icon: const Icon(Icons.search, size: 16),
-              label: const Text("Search papers"),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                elevation: 0,
-              ),
-            ),
+          const SizedBox(height: AppSpacing.lg),
+          CustomButton(
+            label: "Search Papers",
+            icon: Icons.search,
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const LiteratureRetrievalScreen()),
+              );
+            },
           ),
         ],
       ),
@@ -985,7 +973,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _recommendedPaperCard(SearchResult paper) {
-    return InkWell(
+    return OrbiragCard(
       onTap: () {
         Navigator.push(
           context,
@@ -994,178 +982,137 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         );
       },
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        width: 220,
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: AppColors.cardBg,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    paper.year.isNotEmpty ? paper.year : "Paper",
-                    style: const TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primary,
-                    ),
+      width: 240,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: AppColors.sageLight,
+                  borderRadius: BorderRadius.circular(AppRadius.xs),
+                ),
+                child: Text(
+                  paper.year.isNotEmpty ? paper.year : "Paper",
+                  style: AppTextStyles.caption.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.success,
                   ),
                 ),
-                const Spacer(),
-                if (paper.citations > 0)
-                  Text(
-                    "${paper.citations} cit.",
-                    style: const TextStyle(
-                      fontSize: 10,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              paper.title,
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: 13,
-                color: AppColors.textPrimary,
-                height: 1.2,
               ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              paper.authors,
-              style: const TextStyle(
-                fontSize: 11,
-                color: AppColors.textSecondary,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const Spacer(),
-            const Row(
-              children: [
+              const Spacer(),
+              if (paper.citations > 0)
                 Text(
-                  "Explore in Orbit",
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
-                  ),
+                  "${paper.citations} cit.",
+                  style: AppTextStyles.caption,
                 ),
-                SizedBox(width: 4),
-                Icon(Icons.arrow_forward, size: 12, color: AppColors.primary),
-              ],
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          // Readable title that wraps cleanly
+          Text(
+            paper.title,
+            style: AppTextStyles.body.copyWith(
+              fontWeight: FontWeight.w600,
+              fontSize: 13,
+              height: 1.35,
             ),
-          ],
-        ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            paper.authors,
+            style: AppTextStyles.caption,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const Spacer(),
+          Row(
+            children: [
+              Text(
+                "Explore in Orbit",
+                style: AppTextStyles.caption.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primary,
+                ),
+              ),
+              const SizedBox(width: 4),
+              const Icon(Icons.arrow_forward, size: 12, color: AppColors.primary),
+            ],
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildContinueReadingCard(Paper paper) {
     final pct = (paper.progress * 100).round();
-    return GestureDetector(
+    return OrbiragCard(
       onTap: () {
         Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => PaperReaderScreen(paper: paper)),
         ).then((_) => _loadContinueReading());
       },
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 4),
-        width: double.infinity,
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: AppColors.lightPurple,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Icon(Icons.menu_book,
-                  color: AppColors.purple, size: 24),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: AppColors.lightPurple,
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'CONTINUE READING',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.purple,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    paper.title,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
-                          child: LinearProgressIndicator(
-                            value: paper.progress,
-                            backgroundColor: AppColors.border,
-                            color: AppColors.purple,
-                            minHeight: 4,
-                          ),
+            child: const Icon(Icons.menu_book, color: AppColors.secondary, size: 22),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'CONTINUE READING',
+                  style: AppTextStyles.label.copyWith(color: AppColors.secondary),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  paper.title,
+                  style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600, fontSize: 13),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(AppRadius.xs),
+                        child: LinearProgressIndicator(
+                          value: paper.progress,
+                          backgroundColor: AppColors.border,
+                          color: AppColors.secondary,
+                          minHeight: 4,
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      Text(
-                        '$pct% done',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: AppColors.textSecondary,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Text(
+                      '$pct% done',
+                      style: AppTextStyles.caption,
+                    ),
+                  ],
+                ),
+              ],
             ),
-            const SizedBox(width: 8),
-            const Icon(Icons.arrow_forward_ios,
-                size: 14, color: AppColors.textSecondary),
-          ],
-        ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          const Icon(Icons.arrow_forward_ios, size: 14, color: AppColors.textSecondary),
+        ],
       ),
     );
   }
@@ -1175,31 +1122,32 @@ class _HomeScreenState extends State<HomeScreen> {
     required String title,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
+    return OrbiragCard(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 28, color: AppColors.primary),
-            const SizedBox(height: 10),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                height: 1.2,
-              ),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: AppColors.lightPurple,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
-          ],
-        ),
+            child: Icon(icon, size: 22, color: AppColors.primary),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.bodySmall.copyWith(
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
+              height: 1.25,
+            ),
+          ),
+        ],
       ),
     );
   }
