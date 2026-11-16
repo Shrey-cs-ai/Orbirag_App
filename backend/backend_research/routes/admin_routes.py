@@ -359,7 +359,9 @@ def record_login(
     db: Session = Depends(get_db),
 ):
     """Secure endpoint: records login activity for verified student from token."""
-    verified_email = (current_user.email or req.email or "").strip().lower()
+    verified_email = (current_user.email or "").strip().lower()
+    if not verified_email and hasattr(current_user, "username") and "@" in str(current_user.username):
+        verified_email = str(current_user.username).strip().lower()
     verified_uid = getattr(current_user, "firebase_uid", None) or current_user.username
 
     if not verified_email or "@" not in verified_email or len(verified_email) > 255:
@@ -614,7 +616,9 @@ def register_student(
     db: Session = Depends(get_db),
 ):
     """Secure endpoint: app calls this when a new user signs up. Uses verified token credentials."""
-    verified_email = (current_user.email or req.email or "").strip().lower()
+    verified_email = (current_user.email or "").strip().lower()
+    if not verified_email and hasattr(current_user, "username") and "@" in str(current_user.username):
+        verified_email = str(current_user.username).strip().lower()
     verified_uid = getattr(current_user, "firebase_uid", None) or current_user.username
 
     if not verified_email or "@" not in verified_email or len(verified_email) > 255:

@@ -4,7 +4,8 @@ Orbirag FastAPI backend — Phase 1 + Phase 2 (RAG).
 
 # ---- STEP 1: Load .env BEFORE importing services ----
 import os
-import asyncio  
+import asyncio
+import logging
 from pydantic import BaseModel, Field
 from typing import Optional
 from pathlib import Path
@@ -48,6 +49,7 @@ from services.deps import get_current_user, require_admin
 from services.auth_service import verify_password, create_access_token
 from datetime import datetime, timezone, timedelta
 from sqlalchemy import Column, String, Boolean, Text, DateTime, func, or_
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from schemas import (
     # ... existing ...
     PlagiarismCheckRequest, PlagiarismCheckResponse, PlagiarismMatch,
@@ -117,6 +119,7 @@ from services.rag_service import index_pdf, ask_document, index_text
 
 # ---- STEP 3: App + middleware ----
 app = FastAPI(title="Orbirag API", version="0.2.0")
+logger = logging.getLogger(__name__)
 
 app.add_middleware(
     CORSMiddleware,
@@ -815,25 +818,64 @@ class HeartbeatRequest(BaseModel):
 
 
 @app.post("/api/users/heartbeat", tags=["Users"])
+@app.post("/users/heartbeat", tags=["Users"])
 def user_heartbeat(
     payload: HeartbeatRequest,
     db: Session = Depends(get_db),
 ):
     """
     Records app usage time and updates streak and active dates.
+    Upserts a single UserActivity row per user_id to avoid unique-constraint 500s.
     """
-    from models import UserActivity, User
-    ident = (payload.user_id or payload.email or "anonymous").strip()
+    from models import UserActivity
+    from sqlalchemy.orm.attributes import flag_modified
+
+    target_user_id = (payload.user_id or "").strip()
     clean_email = (payload.email or "").strip().lower() or None
+    if not target_user_id:
+        target_user_id = clean_email or "anonymous"
 
-    activity = db.query(UserActivity).filter(
-        (UserActivity.user_id == ident) |
-        ((UserActivity.email == clean_email) if clean_email else False)
-    ).first()
+    secs = max(0, int(payload.seconds_spent or 0))
+    today = datetime.utcnow().date()
+    yesterday = today - timedelta(days=1)
+    today_str = today.strftime("%Y-%m-%d")
 
+    def _apply_stats(record: UserActivity):
+        record.total_time_spent_seconds = (record.total_time_spent_seconds or 0) + secs
+
+        if record.last_active_date == today:
+            if (record.current_streak or 0) < 1:
+                record.current_streak = 1
+        elif record.last_active_date == yesterday:
+            record.current_streak = (record.current_streak or 0) + 1
+        else:
+            record.current_streak = 1
+
+        record.last_active_date = today
+
+        # Update active_dates map without duplicating dates
+        active_dates_map = {}
+        if isinstance(record.active_dates, dict):
+            active_dates_map = dict(record.active_dates)
+        elif isinstance(record.active_dates, list):
+            active_dates_map = {str(d): 60 for d in record.active_dates if d}
+
+        active_dates_map[today_str] = active_dates_map.get(today_str, 0) + secs
+        record.active_dates = active_dates_map
+        record.updated_at = datetime.utcnow()
+        if clean_email and not record.email:
+            record.email = clean_email
+        flag_modified(record, "active_dates")
+
+    # 1. Query the UserActivity table for the current user (user_id)
+    activity = db.query(UserActivity).filter(UserActivity.user_id == target_user_id).first()
+    if not activity and clean_email:
+        activity = db.query(UserActivity).filter(UserActivity.email == clean_email).first()
+
+    # 2. If record does NOT exist, create a new UserActivity record and db.add() it
     if not activity:
         activity = UserActivity(
-            user_id=ident,
+            user_id=target_user_id,
             email=clean_email,
             total_time_spent_seconds=0,
             current_streak=0,
@@ -842,63 +884,43 @@ def user_heartbeat(
         )
         db.add(activity)
 
-    today = datetime.utcnow().date()
-    yesterday = today - timedelta(days=1)
-    today_str = today.strftime("%Y-%m-%d")
+    # 3. Update the record (add seconds, update streak, append to active_dates)
+    _apply_stats(activity)
 
-    # 1. Update total_time_spent_seconds
-    secs = max(0, int(payload.seconds_spent or 0))
-    activity.total_time_spent_seconds += secs
-
-    # 2. Check last_active_date & update streak
-    if activity.last_active_date == today:
-        # Already active today; retain streak (ensure at least 1)
-        if activity.current_streak < 1:
-            activity.current_streak = 1
-    elif activity.last_active_date == yesterday:
-        # Consecutive active day!
-        activity.current_streak += 1
-    else:
-        # Streak broken or first active day
-        activity.current_streak = 1
-
-    activity.last_active_date = today
-
-    # 3. Add/update today's date in active_dates JSON
-    active_dates_map = {}
-    if isinstance(activity.active_dates, dict):
-        active_dates_map = dict(activity.active_dates)
-    elif isinstance(activity.active_dates, list):
-        active_dates_map = {d: 60 for d in activity.active_dates}
-
-    active_dates_map[today_str] = active_dates_map.get(today_str, 0) + secs
-    activity.active_dates = active_dates_map
-    activity.updated_at = datetime.utcnow()
-
-    # Also sync to User row if it exists
+    # REQUIREMENT 2: Wrap database commit in try/except with db.rollback()
     try:
-        u = None
-        if clean_email:
-            u = db.query(User).filter(User.email == clean_email).first()
-        if not u and ident != "anonymous":
-            u = db.query(User).filter(User.username == ident).first()
-        if u:
-            u.total_time_spent_seconds = activity.total_time_spent_seconds
-            u.current_streak = activity.current_streak
-            u.last_active_date = activity.last_active_date
-            u.active_dates = activity.active_dates
-    except Exception:
-        pass
+        db.commit()
+        db.refresh(activity)
+    except IntegrityError as ie:
+        db.rollback()
+        logger.warning("Concurrent insert collision for user_id=%s, retrying update: %s", target_user_id, ie)
+        try:
+            existing = db.query(UserActivity).filter(UserActivity.user_id == target_user_id).first()
+            if not existing and clean_email:
+                existing = db.query(UserActivity).filter(UserActivity.email == clean_email).first()
+            if existing:
+                _apply_stats(existing)
+                db.commit()
+                db.refresh(existing)
+                activity = existing
+            else:
+                raise ie
+        except Exception as retry_err:
+            db.rollback()
+            logger.exception("Failed to retry heartbeat for user_id=%s: %s", target_user_id, retry_err)
+            raise HTTPException(status_code=500, detail="Failed to record heartbeat") from retry_err
+    except Exception as e:
+        db.rollback()
+        logger.exception("Heartbeat commit failed for user_id=%s: %s", target_user_id, e)
+        raise HTTPException(status_code=500, detail="Failed to record heartbeat") from e
 
-    db.commit()
-    db.refresh(activity)
-
+    today_secs = (activity.active_dates or {}).get(today_str, 0) if isinstance(activity.active_dates, dict) else secs
     return {
         "ok": True,
         "total_time_spent_seconds": activity.total_time_spent_seconds,
         "current_streak": activity.current_streak,
         "last_active_date": str(activity.last_active_date),
-        "today_seconds": active_dates_map.get(today_str, 0),
+        "today_seconds": today_secs,
     }
 
 

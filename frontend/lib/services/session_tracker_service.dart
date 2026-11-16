@@ -59,7 +59,7 @@ class SessionTrackerService with WidgetsBindingObserver {
 
     try {
       final uri = Uri.parse('${AppConstants.researchBaseUrl}/users/heartbeat');
-      await http.post(
+      final response = await http.post(
         uri,
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
@@ -68,6 +68,10 @@ class SessionTrackerService with WidgetsBindingObserver {
           if (email != null && email.isNotEmpty) 'email': email,
         }),
       );
+      // Non-2xx (including 500) must not interrupt the app.
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        return;
+      }
     } catch (_) {
       // Silent in background — user experience should never be interrupted
     }
