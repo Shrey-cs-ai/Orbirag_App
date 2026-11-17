@@ -7,6 +7,7 @@ import '../services/papers_service.dart';
 import '../services/usage_service.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/bottom_nav_bar.dart';
+import '../widgets/app_brand_title.dart';
 import 'home_screen.dart';
 import 'ori_chatbot_screen.dart';
 import 'profile_screen.dart';
@@ -180,26 +181,21 @@ class _LiteratureRetrievalScreenState extends State<LiteratureRetrievalScreen> {
       backgroundColor: AppColors.background,
       drawer: const AppDrawer(),
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
+        scrolledUnderElevation: 0,
         leading: Builder(
           builder: (context) => IconButton(
             icon: const Icon(Icons.menu, color: AppColors.textPrimary),
             onPressed: () => Scaffold.of(context).openDrawer(),
           ),
         ),
-        title: const Text(
-          AppConstants.appName,
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-          ),
-        ),
+        title: const AppBrandTitle(),
         centerTitle: true,
         actions: [
           IconButton(
             tooltip: 'Paper Orbit',
-            icon: const Icon(Icons.auto_awesome_outlined, color: AppColors.textPrimary),
+            icon: const Icon(Icons.auto_awesome_outlined, color: AppColors.primary),
             onPressed: () {
               Navigator.pushNamed(context, AppConstants.routePaperOrbit);
             },
@@ -286,16 +282,23 @@ class _LiteratureRetrievalScreenState extends State<LiteratureRetrievalScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(14),
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.softShadow,
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Row(
             children: [
-              Icon(Icons.auto_awesome, size: 16, color: AppColors.purple),
+              Icon(Icons.auto_awesome, size: 16, color: AppColors.accent),
               SizedBox(width: 6),
               Text(
                 'Research Topic',
@@ -311,7 +314,7 @@ class _LiteratureRetrievalScreenState extends State<LiteratureRetrievalScreen> {
           TextField(
             controller: _topicController,
             maxLines: 4,
-            style: const TextStyle(fontSize: 14, height: 1.5),
+            style: const TextStyle(fontSize: 14, height: 1.5, color: AppColors.textPrimary),
             decoration: const InputDecoration(
               hintText: 'Paste your topic, question, or abstract here...',
               hintStyle: TextStyle(color: AppColors.hintText, fontSize: 14),
@@ -323,7 +326,7 @@ class _LiteratureRetrievalScreenState extends State<LiteratureRetrievalScreen> {
           Row(
             children: [
               const Icon(Icons.auto_awesome,
-                  size: 12, color: AppColors.textSecondary),
+                  size: 12, color: AppColors.accent),
               const SizedBox(width: 4),
               const Text(
                 "We'll build an analytical query",
@@ -336,7 +339,7 @@ class _LiteratureRetrievalScreenState extends State<LiteratureRetrievalScreen> {
                   height: 14,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: AppColors.purple,
+                    color: AppColors.primary,
                   ),
                 )
               else
@@ -350,7 +353,7 @@ class _LiteratureRetrievalScreenState extends State<LiteratureRetrievalScreen> {
                   child: const Text(
                     'Build Query',
                     style: TextStyle(
-                      color: AppColors.purple,
+                      color: AppColors.primary,
                       fontWeight: FontWeight.w600,
                       fontSize: 12,
                     ),
@@ -367,9 +370,16 @@ class _LiteratureRetrievalScreenState extends State<LiteratureRetrievalScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(14),
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.softShadow,
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -392,7 +402,7 @@ class _LiteratureRetrievalScreenState extends State<LiteratureRetrievalScreen> {
                   'Re-extract',
                   style: TextStyle(
                     fontSize: 12,
-                    color: AppColors.purple,
+                    color: AppColors.primary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -408,15 +418,15 @@ class _LiteratureRetrievalScreenState extends State<LiteratureRetrievalScreen> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: AppColors.cardBg,
+                  color: AppColors.sageLight,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: AppColors.accent.withValues(alpha: 0.3)),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Icons.drag_indicator,
-                        size: 12, color: AppColors.textSecondary),
+                        size: 12, color: AppColors.accent),
                     const SizedBox(width: 4),
                     Text(
                       keyword,
@@ -457,14 +467,15 @@ class _LiteratureRetrievalScreenState extends State<LiteratureRetrievalScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: AppColors.lightPurple,
+                    color: AppColors.sageLight,
                     borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: AppColors.accent.withValues(alpha: 0.2)),
                   ),
                   child: Text(
                     '+ $synonym',
                     style: const TextStyle(
                       fontSize: 11,
-                      color: AppColors.purple,
+                      color: AppColors.sageDark,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -481,9 +492,16 @@ class _LiteratureRetrievalScreenState extends State<LiteratureRetrievalScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(14),
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.softShadow,
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -613,194 +631,209 @@ class _LiteratureRetrievalScreenState extends State<LiteratureRetrievalScreen> {
   Widget _buildPaperCard(SearchResult paper) {
     return InkWell(
       onTap: () => _openPaper(paper),
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(16),
       child: Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  paper.source,
-                  style: const TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
+        margin: const EdgeInsets.only(bottom: 14),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.cardBg,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.border),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.softShadow,
+              blurRadius: 6,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: AppColors.sageLight,
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(
+                      color: AppColors.accent.withValues(alpha: 0.25),
+                    ),
+                  ),
+                  child: Text(
+                    paper.source,
+                    style: const TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.sageDark,
+                    ),
                   ),
                 ),
-              ),
-              const Spacer(),
-              if (paper.citations > 0) ...[
-                const Icon(Icons.format_quote,
-                    size: 12, color: AppColors.textSecondary),
-                const SizedBox(width: 3),
-                Text(
-                  '${paper.citations}',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            paper.title,
-            style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
-              height: 1.3,
-            ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            '${paper.authors} · ${paper.year}',
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppColors.textSecondary,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 10),
-          if (paper.aiSummary.isNotEmpty)
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: AppColors.lightPurple.withValues(alpha: 0.4),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(Icons.auto_awesome,
-                      size: 12, color: AppColors.purple),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      paper.aiSummary,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textPrimary,
-                        height: 1.4,
-                        fontStyle: FontStyle.italic,
-                      ),
+                const Spacer(),
+                if (paper.citations > 0) ...[
+                  const Icon(Icons.format_quote,
+                      size: 13, color: AppColors.textSecondary),
+                  const SizedBox(width: 3),
+                  Text(
+                    '${paper.citations}',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ],
-              ),
+              ],
             ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () async {
-                    final saved = await _searchService.savePaper(paper);
-                    if (!mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(saved ? '✅ Saved to Saved Papers' : '❌ Save failed'),
-                        backgroundColor: saved ? AppColors.success : AppColors.error,
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.bookmark_border, size: 16),
-                  label: const Text('Save', style: TextStyle(fontSize: 13)),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.primary,
-                    side: const BorderSide(color: AppColors.primary),
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+            const SizedBox(height: 8),
+            Text(
+              paper.title,
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+                height: 1.3,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '${paper.authors} · ${paper.year}',
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            if (paper.aiSummary.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppColors.sageLight.withValues(alpha: 0.45),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: AppColors.accent.withValues(alpha: 0.2),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () async {
-                    // Save first to get a db id, then open the reader
-                    final id = await _searchService.savePaperWithId(paper);
-                    if (!mounted) return;
-                    if (id == null) {
-                      _showMessage('Save failed — cannot open reader');
-                      return;
-                    }
-                    final readerPaper = Paper(
-                      id: id,
-                      title: paper.title,
-                      authors: paper.authors,
-                      category: paper.venue.isNotEmpty ? paper.venue.toUpperCase() : 'GENERAL',
-                      year: paper.year.isNotEmpty ? paper.year : '—',
-                      status: 'unread',
-                      progress: 0.0,
-                      url: paper.url.isNotEmpty ? paper.url : null,
-                      abstract: paper.abstract.isNotEmpty ? paper.abstract : null,
-                      summary: paper.aiSummary.isNotEmpty ? paper.aiSummary : null,
-                    );
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => PaperReaderScreen(paper: readerPaper),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(Icons.auto_awesome,
+                        size: 13, color: AppColors.accent),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        paper.aiSummary,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textPrimary,
+                          height: 1.4,
+                          fontStyle: FontStyle.italic,
+                        ),
                       ),
-                    );
-                  },
-                  icon: const Icon(Icons.menu_book, size: 16),
-                  label: const Text('Analyze', style: TextStyle(fontSize: 13)),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.purple,
-                    side: const BorderSide(color: AppColors.purple),
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
                     ),
-                  ),
+                  ],
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: const [
-                Text(
-                  'Open paper',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () async {
+                      final saved = await _searchService.savePaper(paper);
+                      if (!mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(saved ? '✅ Saved to Saved Papers' : '❌ Save failed'),
+                          backgroundColor: saved ? AppColors.success : AppColors.error,
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.bookmark_border, size: 16),
+                    label: const Text('Save', style: TextStyle(fontSize: 13)),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                      side: const BorderSide(color: AppColors.primary, width: 1.2),
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
                   ),
                 ),
-                SizedBox(width: 4),
-                Icon(Icons.open_in_new, size: 14, color: AppColors.primary),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: () async {
+                      // Save first to get a db id, then open the reader
+                      final id = await _searchService.savePaperWithId(paper);
+                      if (!mounted) return;
+                      if (id == null) {
+                        _showMessage('Save failed — cannot open reader');
+                        return;
+                      }
+                      final readerPaper = Paper(
+                        id: id,
+                        title: paper.title,
+                        authors: paper.authors,
+                        category: paper.venue.isNotEmpty ? paper.venue.toUpperCase() : 'GENERAL',
+                        year: paper.year.isNotEmpty ? paper.year : '—',
+                        status: 'unread',
+                        progress: 0.0,
+                        url: paper.url.isNotEmpty ? paper.url : null,
+                        abstract: paper.abstract.isNotEmpty ? paper.abstract : null,
+                        summary: paper.aiSummary.isNotEmpty ? paper.aiSummary : null,
+                      );
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => PaperReaderScreen(paper: readerPaper),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.menu_book, size: 16),
+                    label: const Text('Analyze', style: TextStyle(fontSize: 13)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
-          ),
-        ],
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: const [
+                  Text(
+                    'Open paper',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  SizedBox(width: 4),
+                  Icon(Icons.open_in_new, size: 14, color: AppColors.primary),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
-    ),
     );
   }
 }

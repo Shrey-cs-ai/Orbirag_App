@@ -5,6 +5,7 @@ import '../services/methodology_service.dart';
 import '../services/library_service.dart';
 import '../services/usage_service.dart';
 import '../widgets/app_drawer.dart';
+import '../widgets/app_brand_title.dart';
 import '../widgets/bottom_nav_bar.dart';
 import '../widgets/methodology_form.dart';
 import 'home_screen.dart';
@@ -164,21 +165,16 @@ class _MethodologyScreenState extends State<MethodologyScreen> {
       backgroundColor: AppColors.background,
       drawer: const AppDrawer(),
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
+        scrolledUnderElevation: 0,
         leading: Builder(
           builder: (context) => IconButton(
             icon: const Icon(Icons.menu, color: AppColors.textPrimary),
             onPressed: () => Scaffold.of(context).openDrawer(),
           ),
         ),
-        title: const Text(
-          AppConstants.appName,
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-          ),
-        ),
+        title: const AppBrandTitle(),
         centerTitle: true,
         actions: [
           if (_hasExtracted)
@@ -244,7 +240,7 @@ class _MethodologyScreenState extends State<MethodologyScreen> {
                   _isExtracting ? 'Extracting...' : 'Extract with AI',
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.purple,
+                  backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
@@ -302,9 +298,16 @@ class _MethodologyScreenState extends State<MethodologyScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: AppColors.cardBg,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.softShadow,
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -358,7 +361,7 @@ class _MethodologyScreenState extends State<MethodologyScreen> {
               Icon(
                 Icons.auto_awesome,
                 size: 12,
-                color: AppColors.purple,
+                color: AppColors.accent,
               ),
               SizedBox(width: 4),
               Expanded(

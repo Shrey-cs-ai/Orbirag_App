@@ -4,6 +4,7 @@ import '../utils/app_constants.dart';
 import '../services/scoping_service.dart';
 import '../services/usage_service.dart';
 import '../widgets/app_drawer.dart';
+import '../widgets/app_brand_title.dart';
 import '../widgets/bottom_nav_bar.dart';
 import 'home_screen.dart';
 import 'ori_chatbot_screen.dart';
@@ -205,21 +206,16 @@ class _GuidedTopicScopingScreenState extends State<GuidedTopicScopingScreen> {
       backgroundColor: AppColors.background,
       drawer: const AppDrawer(),
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
+        scrolledUnderElevation: 0,
         leading: Builder(
           builder: (context) => IconButton(
             icon: const Icon(Icons.menu, color: AppColors.textPrimary),
             onPressed: () => Scaffold.of(context).openDrawer(),
           ),
         ),
-        title: const Text(
-          AppConstants.appName,
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-          ),
-        ),
+        title: const AppBrandTitle(),
         centerTitle: true,
         actions: [
           IconButton(
@@ -297,9 +293,16 @@ class _GuidedTopicScopingScreenState extends State<GuidedTopicScopingScreen> {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: AppColors.white,
+            color: AppColors.cardBg,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: AppColors.border),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.softShadow,
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -336,20 +339,20 @@ class _GuidedTopicScopingScreenState extends State<GuidedTopicScopingScreen> {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.lightPurple.withValues(alpha: 0.4),
+            color: AppColors.sageLight.withValues(alpha: 0.5),
             borderRadius: BorderRadius.circular(12),
           ),
           child: const Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.auto_awesome, size: 18, color: AppColors.purple),
+              Icon(Icons.auto_awesome, size: 18, color: AppColors.accent),
               SizedBox(width: 10),
               Expanded(
                 child: Text(
                   "Don't worry about academic phrasing. AI will extract population, intervention, and outcome for you.",
                   style: TextStyle(
                     fontSize: 13,
-                    color: AppColors.textPrimary,
+                    color: AppColors.sageDark,
                     height: 1.4,
                   ),
                 ),
@@ -414,7 +417,7 @@ class _GuidedTopicScopingScreenState extends State<GuidedTopicScopingScreen> {
           style: const TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w700,
-            color: AppColors.purple,
+            color: AppColors.accent,
             letterSpacing: 1,
           ),
         ),
@@ -439,9 +442,16 @@ class _GuidedTopicScopingScreenState extends State<GuidedTopicScopingScreen> {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: AppColors.white,
+            color: AppColors.cardBg,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: AppColors.border),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.softShadow,
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -572,12 +582,12 @@ class _GuidedTopicScopingScreenState extends State<GuidedTopicScopingScreen> {
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: AppColors.white,
+            color: AppColors.cardBg,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.primary, width: 1.5),
+            border: Border.all(color: AppColors.accent, width: 1.5),
             boxShadow: [
               BoxShadow(
-                color: AppColors.primary.withValues(alpha: 0.08),
+                color: AppColors.accent.withValues(alpha: 0.08),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),
@@ -592,21 +602,21 @@ class _GuidedTopicScopingScreenState extends State<GuidedTopicScopingScreen> {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: AppColors.lightPurple,
+                      color: AppColors.sageLight,
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(Icons.auto_awesome,
-                            size: 11, color: AppColors.purple),
+                            size: 11, color: AppColors.sageDark),
                         SizedBox(width: 4),
                         Text(
                           'AI Synthesized',
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.purple,
+                            color: AppColors.sageDark,
                           ),
                         ),
                       ],
@@ -623,19 +633,19 @@ class _GuidedTopicScopingScreenState extends State<GuidedTopicScopingScreen> {
                             height: 14,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: AppColors.purple,
+                              color: AppColors.accent,
                             ),
                           )
                         : const Row(
                             children: [
                               Icon(Icons.refresh,
-                                  size: 14, color: AppColors.purple),
+                                  size: 14, color: AppColors.accent),
                               SizedBox(width: 4),
                               Text(
                                 'Regenerate',
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: AppColors.purple,
+                                  color: AppColors.accent,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
