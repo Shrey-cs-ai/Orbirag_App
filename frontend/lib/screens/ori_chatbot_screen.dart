@@ -234,8 +234,9 @@ class _OriChatScreenState extends State<OriChatScreen> {
         },
       ),
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: true,
         leading: Builder(
           builder: (context) => IconButton(
@@ -301,19 +302,19 @@ class _OriChatScreenState extends State<OriChatScreen> {
             margin: const EdgeInsets.only(top: 8, bottom: 4),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             decoration: BoxDecoration(
-              color: AppColors.lightPurple,
+              color: AppColors.sageLight,
               borderRadius: BorderRadius.circular(20),
             ),
             child: const Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.auto_awesome, size: 14, color: AppColors.purple),
+                Icon(Icons.auto_awesome, size: 14, color: AppColors.accent),
                 SizedBox(width: 6),
                 Text(
                   "AI-assisted, source-grounded",
                   style: TextStyle(
                     fontSize: 12,
-                    color: AppColors.purple,
+                    color: AppColors.sageDark,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -339,7 +340,7 @@ class _OriChatScreenState extends State<OriChatScreen> {
                           height: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: AppColors.purple,
+                            color: AppColors.primary,
                           ),
                         ),
                         SizedBox(width: 8),
@@ -399,7 +400,7 @@ class _OriChatScreenState extends State<OriChatScreen> {
                                 vertical: 12,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.white,
+                                color: AppColors.cardBg,
                                 borderRadius: const BorderRadius.only(
                                   topLeft: Radius.circular(16),
                                   topRight: Radius.circular(16),
@@ -407,6 +408,13 @@ class _OriChatScreenState extends State<OriChatScreen> {
                                   bottomRight: Radius.circular(16),
                                 ),
                                 border: Border.all(color: AppColors.border),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: AppColors.softShadow,
+                                    blurRadius: 6,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
                               ),
                               child: SafeChatText(
                                 message,
@@ -450,7 +458,7 @@ class _OriChatScreenState extends State<OriChatScreen> {
           Container(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
             decoration: const BoxDecoration(
-              color: AppColors.white,
+              color: AppColors.background,
               border: Border(top: BorderSide(color: AppColors.border)),
             ),
             child: Row(
@@ -489,7 +497,7 @@ class _OriChatScreenState extends State<OriChatScreen> {
                         ),
                         IconButton(
                           icon:
-                              const Icon(Icons.mic, color: AppColors.purple),
+                              const Icon(Icons.mic, color: AppColors.secondary),
                           onPressed: _handleVoiceInput,
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(),
@@ -508,7 +516,7 @@ class _OriChatScreenState extends State<OriChatScreen> {
                     height: 48,
                     decoration: BoxDecoration(
                       color: _controller.text.trim().isNotEmpty
-                          ? AppColors.purple
+                          ? AppColors.primary
                           : AppColors.border,
                       shape: BoxShape.circle,
                     ),
@@ -564,7 +572,7 @@ class _OriChatScreenState extends State<OriChatScreen> {
             const Icon(
               Icons.auto_awesome,
               size: 12,
-              color: AppColors.purple,
+              color: AppColors.accent,
             ),
             const SizedBox(width: 6),
             Text(

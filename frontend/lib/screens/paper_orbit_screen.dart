@@ -43,8 +43,9 @@ class _PaperOrbitScreenState extends State<PaperOrbitScreen> {
       backgroundColor: AppColors.background,
       drawer: const AppDrawer(),
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: true,
         leading: Builder(
           builder: (context) => IconButton(
@@ -76,45 +77,60 @@ class _PaperOrbitScreenState extends State<PaperOrbitScreen> {
             ),
             const SizedBox(height: 28),
 
-            // Upload Cards — three full-width cards stacked vertically
-            _buildUploadCard(
-              icon: Icons.description_outlined,
-              title: 'Upload PDF',
-              onTap: _uploadPDF,
-            ),
+            // Document Upload Area — Drag-and-drop zone
+            _buildDragAndDropZone(),
             const SizedBox(height: 14),
-            _buildUploadCard(
-              icon: Icons.camera_alt_outlined,
-              title: 'Take Photo',
-              onTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Photo support coming soon')),
-                );
-              },
-            ),
-            const SizedBox(height: 14),
-            _buildUploadCard(
-              icon: Icons.edit_note,
-              title: 'Paste Text',
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const PasteTextScreen(),
+
+            // Secondary Options Row (Take Photo, Paste Text)
+            Row(
+              children: [
+                Expanded(
+                  child: _buildSecondaryUploadCard(
+                    icon: Icons.camera_alt_outlined,
+                    title: 'Take Photo',
+                    subtitle: 'Snap document',
+                    onTap: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Photo support coming soon')),
+                      );
+                    },
                   ),
-                );
-              },
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _buildSecondaryUploadCard(
+                    icon: Icons.edit_note_rounded,
+                    title: 'Paste Text',
+                    subtitle: 'Type or paste',
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const PasteTextScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
 
-            const SizedBox(height: 32),
+            const SizedBox(height: 28),
 
             // Paste Text Section
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.white,
+                color: AppColors.cardBg,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: AppColors.border),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.softShadow,
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -164,13 +180,24 @@ class _PaperOrbitScreenState extends State<PaperOrbitScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
                   Align(
                     alignment: Alignment.centerRight,
-                    child: TextButton.icon(
+                    child: ElevatedButton.icon(
                       onPressed: _addTextSource,
-                      icon: const Icon(Icons.add, size: 18),
+                      icon: const Icon(Icons.add, size: 16),
                       label: const Text('Add Text'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -296,41 +323,149 @@ class _PaperOrbitScreenState extends State<PaperOrbitScreen> {
     );
   }
 
-  // ---- Full-width upload card ----
-  Widget _buildUploadCard({
-    required IconData icon,
-    required String title,
-    required VoidCallback onTap,
-  }) {
+  // ---- Hero Drag and Drop Zone ----
+  Widget _buildDragAndDropZone() {
     return GestureDetector(
-      onTap: onTap,
+      onTap: _uploadPDF,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
+        padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
         decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
+          color: AppColors.cardBg,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: AppColors.accent.withValues(alpha: 0.4),
+            width: 1.5,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.softShadow,
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            ),
+          ],
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              width: 64,
-              height: 64,
+              width: 68,
+              height: 68,
               decoration: const BoxDecoration(
-                color: AppColors.cardBg,
+                color: AppColors.sageLight,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 32, color: AppColors.primary),
+              child: const Icon(
+                Icons.cloud_upload_outlined,
+                size: 34,
+                color: AppColors.accent,
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              "Drag & drop your PDF here",
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              "or tap to browse files from your device",
+              style: TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+              ),
             ),
             const SizedBox(height: 14),
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppColors.sageLight,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: AppColors.accent.withValues(alpha: 0.25),
+                ),
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.picture_as_pdf_outlined,
+                      size: 14, color: AppColors.sageDark),
+                  SizedBox(width: 6),
+                  Text(
+                    "PDF up to 50 MB",
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.sageDark,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ---- Secondary Upload Action Card ----
+  Widget _buildSecondaryUploadCard({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 14),
+        decoration: BoxDecoration(
+          color: AppColors.cardBg,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.border),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.softShadow,
+              blurRadius: 4,
+              offset: const Offset(0, 1),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: const BoxDecoration(
+                color: AppColors.sageLight,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, size: 20, color: AppColors.accent),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -345,9 +480,16 @@ class _PaperOrbitScreenState extends State<PaperOrbitScreen> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: AppColors.cardBg,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.softShadow,
+            blurRadius: 4,
+            offset: const Offset(0, 1),
+          ),
+        ],
       ),
       child: Row(
         children: [
@@ -355,14 +497,14 @@ class _PaperOrbitScreenState extends State<PaperOrbitScreen> {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: AppColors.cardBg,
+              color: AppColors.sageLight,
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(
               source['type'] == 'text'
                   ? Icons.article_outlined
                   : Icons.picture_as_pdf,
-              color: AppColors.primary,
+              color: AppColors.accent,
               size: 22,
             ),
           ),

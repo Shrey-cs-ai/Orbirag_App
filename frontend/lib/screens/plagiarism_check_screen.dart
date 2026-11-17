@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../utils/app_colors.dart';
 import '../widgets/app_drawer.dart';
+import '../widgets/app_brand_title.dart';
 import '../widgets/bottom_nav_bar.dart';
 import '../services/plagiarism_service.dart';
 import '../services/library_service.dart';
@@ -321,25 +322,21 @@ class _PlagiarismCheckScreenState extends State<PlagiarismCheckScreen> {
       backgroundColor: AppColors.background,
       drawer: const AppDrawer(),
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
+        scrolledUnderElevation: 0,
         leading: Builder(
           builder: (context) => IconButton(
-            icon: const Icon(Icons.menu),
+            icon: const Icon(Icons.menu, color: AppColors.textPrimary),
             onPressed: () => Scaffold.of(context).openDrawer(),
           ),
         ),
-        title: const Text(
-          'Orbirag',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-          ),
-        ),
+        title: const AppBrandTitle(),
         centerTitle: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.auto_awesome_outlined),
+            icon: const Icon(Icons.auto_awesome_outlined,
+                color: AppColors.primary),
             onPressed: () {
               Navigator.push(
                 context,
@@ -503,7 +500,7 @@ class _PlagiarismCheckScreenState extends State<PlagiarismCheckScreen> {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: const Color(0xFFF3F4F6),
+            color: AppColors.infoBoxBg,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: AppColors.border),
           ),
@@ -564,9 +561,16 @@ class _PlagiarismCheckScreenState extends State<PlagiarismCheckScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: AppColors.cardBg,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.softShadow,
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -614,13 +618,13 @@ class _PlagiarismCheckScreenState extends State<PlagiarismCheckScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFEFF6FF),
+        color: AppColors.sageLight.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(12),
       ),
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline, size: 18, color: AppColors.primaryLight),
+          Icon(Icons.info_outline, size: 18, color: AppColors.accent),
           SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -638,9 +642,16 @@ class _PlagiarismCheckScreenState extends State<PlagiarismCheckScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.softShadow,
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: TextField(
         controller: _documentController,
@@ -648,8 +659,9 @@ class _PlagiarismCheckScreenState extends State<PlagiarismCheckScreen> {
         decoration: const InputDecoration(
           border: InputBorder.none,
           hintText: 'Paste or write your text here…',
+          hintStyle: TextStyle(color: AppColors.hintText),
         ),
-        style: const TextStyle(fontSize: 14, height: 1.5),
+        style: const TextStyle(fontSize: 14, height: 1.5, color: AppColors.textPrimary),
       ),
     );
   }
@@ -690,7 +702,10 @@ class _PlagiarismCheckScreenState extends State<PlagiarismCheckScreen> {
           ),
           if (_isRewriting) ...[
             const SizedBox(height: 8),
-            const LinearProgressIndicator(minHeight: 2),
+            const LinearProgressIndicator(
+              minHeight: 2,
+              color: AppColors.primary,
+            ),
           ],
         ],
       ),
@@ -703,9 +718,16 @@ class _PlagiarismCheckScreenState extends State<PlagiarismCheckScreen> {
         width: double.infinity,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(12),
+          color: AppColors.cardBg,
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(color: AppColors.border),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.softShadow,
+              blurRadius: 4,
+              offset: const Offset(0, 1),
+            ),
+          ],
         ),
         child: const Center(
           child: Text(
@@ -758,12 +780,19 @@ class _PlagiarismCheckScreenState extends State<PlagiarismCheckScreen> {
             decoration: BoxDecoration(
               color: isSelected
                   ? AppColors.primary.withValues(alpha: 0.05)
-                  : AppColors.white,
-              borderRadius: BorderRadius.circular(12),
+                  : AppColors.cardBg,
+              borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: isSelected ? AppColors.primary : AppColors.border,
                 width: isSelected ? 1.5 : 1,
               ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.softShadow,
+                  blurRadius: 4,
+                  offset: const Offset(0, 1),
+                ),
+              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -870,23 +899,23 @@ class _PlagiarismCheckScreenState extends State<PlagiarismCheckScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.lightPurple.withValues(alpha: 0.3),
+        color: AppColors.sageLight.withValues(alpha: 0.4),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.purple.withValues(alpha: 0.3)),
+        border: Border.all(color: AppColors.accent.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.auto_awesome, size: 16, color: AppColors.purple),
+              const Icon(Icons.auto_awesome, size: 16, color: AppColors.accent),
               const SizedBox(width: 6),
               Text(
                 _suggestionType == 'paraphrase' ? 'PARAPHRASED' : 'HUMANIZED',
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.purple,
+                  color: AppColors.sageDark,
                 ),
               ),
             ],

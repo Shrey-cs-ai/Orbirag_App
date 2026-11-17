@@ -191,8 +191,9 @@ class _ChatWithPdfScreenState extends State<ChatWithPdfScreen> {
         },
       ),
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: true,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
@@ -302,9 +303,16 @@ class _ChatWithPdfScreenState extends State<ChatWithPdfScreen> {
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: AppColors.cardBg,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.softShadow,
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -360,19 +368,19 @@ class _ChatWithPdfScreenState extends State<ChatWithPdfScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: AppColors.lightPurple,
+              color: AppColors.sageLight,
               borderRadius: BorderRadius.circular(8),
             ),
             child: const Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(Icons.chat_bubble_outline,
-                    size: 14, color: AppColors.purple),
+                    size: 14, color: AppColors.accent),
                 SizedBox(width: 6),
                 Text("Chatting with this paper",
                     style: TextStyle(
                         fontSize: 12,
-                        color: AppColors.purple,
+                        color: AppColors.sageDark,
                         fontWeight: FontWeight.w500)),
               ],
             ),
@@ -397,7 +405,7 @@ class _ChatWithPdfScreenState extends State<ChatWithPdfScreen> {
                     width: 20,
                     height: 20,
                     child: CircularProgressIndicator(
-                        strokeWidth: 2, color: AppColors.purple)),
+                        strokeWidth: 2, color: AppColors.primary)),
                 SizedBox(width: 8),
                 Text('Analyzing paper...',
                     style: TextStyle(
@@ -460,9 +468,16 @@ class _ChatWithPdfScreenState extends State<ChatWithPdfScreen> {
             width: double.infinity,
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: AppColors.white,
+              color: AppColors.cardBg,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: AppColors.border),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.softShadow,
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -479,18 +494,31 @@ class _ChatWithPdfScreenState extends State<ChatWithPdfScreen> {
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 4),
+                            horizontal: 10, vertical: 5),
                         decoration: BoxDecoration(
-                          color: AppColors.cardBg,
-                          borderRadius: BorderRadius.circular(6),
+                          color: AppColors.sageLight,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: AppColors.accent.withValues(alpha: 0.3),
+                          ),
                         ),
                         child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.description_outlined,
-                                size: 13),
-                            const SizedBox(width: 4),
-                            Text("Source: $source",
-                                style: const TextStyle(fontSize: 11)),
+                            const Icon(
+                              Icons.description_outlined,
+                              size: 14,
+                              color: AppColors.accent,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              "Source: $source",
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.sageDark,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -538,7 +566,7 @@ class _ChatWithPdfScreenState extends State<ChatWithPdfScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: AppColors.cardBg,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: AppColors.border),
         ),
@@ -560,7 +588,7 @@ class _ChatWithPdfScreenState extends State<ChatWithPdfScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       decoration: const BoxDecoration(
-        color: AppColors.white,
+        color: AppColors.background,
         border: Border(top: BorderSide(color: AppColors.border)),
       ),
       child: Row(
@@ -594,7 +622,7 @@ class _ChatWithPdfScreenState extends State<ChatWithPdfScreen> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.mic, color: AppColors.purple),
+                    icon: const Icon(Icons.mic, color: AppColors.secondary),
                     onPressed: _handleVoiceInput,
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
@@ -611,7 +639,7 @@ class _ChatWithPdfScreenState extends State<ChatWithPdfScreen> {
               height: 48,
               decoration: BoxDecoration(
                 color: _controller.text.trim().isNotEmpty
-                    ? AppColors.purple
+                    ? AppColors.primary
                     : AppColors.border,
                 shape: BoxShape.circle,
               ),
