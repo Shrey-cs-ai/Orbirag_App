@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -123,11 +124,19 @@ class AuthService {
     String? photoUrl,
   }) async {
     try {
+      final idToken = await FirebaseAuth.instance.currentUser?.getIdToken();
+      if (idToken == null || idToken.isEmpty) {
+        debugPrint('[Auth] sync skipped: no Firebase ID token');
+        return;
+      }
       final uri = Uri.parse('${AppConstants.researchBaseUrl}/auth/sync');
       final r = await http
           .post(
             uri,
-            headers: {'Content-Type': 'application/json'},
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $idToken',
+            },
             body: jsonEncode({
               'firebase_uid': uid,
               'email': email,
@@ -150,11 +159,19 @@ class AuthService {
     String? photoUrl,
   }) async {
     try {
+      final idToken = await FirebaseAuth.instance.currentUser?.getIdToken();
+      if (idToken == null || idToken.isEmpty) {
+        debugPrint('[Auth] login record skipped: no Firebase ID token');
+        return;
+      }
       final uri = Uri.parse('http://localhost:8001/api/admin/logins/record');
-      await http
+      final r = await http
           .post(
             uri,
-            headers: {'Content-Type': 'application/json'},
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $idToken',
+            },
             body: jsonEncode({
               'email': email,
               'status': status,
@@ -162,6 +179,9 @@ class AuthService {
             }),
           )
           .timeout(const Duration(seconds: 5));
+      if (r.statusCode == 401) {
+        debugPrint('[Auth] login record returned 401 Unauthorized');
+      }
     } catch (e) {
       // Non-fatal — user's login still succeeds without errors
       debugPrint('[Auth] Silent admin login record error: $e');

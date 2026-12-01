@@ -65,22 +65,27 @@ class _LoginScreenState extends State<LoginScreen> {
 
   // HANDLERS
 
-  void _recordLoginSilently() {
+  Future<void> _recordLoginSilently() async {
     try {
       final user = FirebaseAuth.instance.currentUser;
+      final idToken = await user?.getIdToken();
+      if (idToken == null || idToken.isEmpty) return;
       final email = user?.email ?? _emailController.text.trim();
       final photoUrl = user?.photoURL;
-      http
+      await http
           .post(
             Uri.parse('http://localhost:8001/api/admin/logins/record'),
-            headers: {'Content-Type': 'application/json'},
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $idToken',
+            },
             body: jsonEncode({
               'email': email,
               'status': 'success',
               'photo_url': photoUrl,
             }),
           )
-          .catchError((_) => http.Response('', 500));
+          .timeout(const Duration(seconds: 5));
     } catch (_) {}
   }
 

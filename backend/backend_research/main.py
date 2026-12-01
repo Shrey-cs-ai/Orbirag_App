@@ -767,7 +767,7 @@ def update_user_avatar(
 
 
 class UserSyncRequest(BaseModel):
-    firebase_uid: str
+    firebase_uid: Optional[str] = None
     email: Optional[str] = None
     display_name: Optional[str] = None
     provider: Optional[str] = "unknown"
@@ -775,20 +775,30 @@ class UserSyncRequest(BaseModel):
 
 
 @app.post("/api/auth/sync", tags=["Auth"])
-def sync_user(payload: UserSyncRequest, db: Session = Depends(get_db)):
+def sync_user(
+    payload: UserSyncRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
     """
     Called by the Flutter client after a successful Firebase login.
-    Upserts the user into the local `users` table so the admin dashboard
-    can display them.
+    Upserts the user into the local `users` table using identity from the verified token.
     """
     from services.user_service import upsert_user_from_firebase
+
+    verified_uid = getattr(current_user, "_verified_uid", None) or current_user.username
+    verified_email = getattr(current_user, "_verified_email", None) or current_user.email
+    display_name = (payload.display_name or "").strip()[:120] or None
+    provider = (payload.provider or "unknown").strip()[:50] or "unknown"
+    photo_url = (payload.photo_url or "").strip()[:2048] or None
+
     user = upsert_user_from_firebase(
         db,
-        firebase_uid=payload.firebase_uid,
-        email=payload.email,
-        display_name=payload.display_name,
-        provider=payload.provider,
-        photo_url=payload.photo_url,
+        firebase_uid=verified_uid,
+        email=verified_email,
+        display_name=display_name,
+        provider=provider,
+        photo_url=photo_url,
     )
     return {
         "id": str(user.id),

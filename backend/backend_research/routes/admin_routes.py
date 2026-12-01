@@ -1,4 +1,5 @@
 """Admin API — /api/admin/*. All routes require Bearer token except /login."""
+import re
 import uuid
 from datetime import datetime, timedelta
 from typing import Optional
@@ -16,8 +17,35 @@ from models.admin_models import (
 )
 from services import admin_auth as auth
 from services import admin_service as svc
+from services.deps import get_current_user
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
+
+_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+ALLOWED_USAGE_EVENTS = {
+    "paper_orbit",
+    "citation_generation",
+    "gap_analysis",
+    "topic_scoping",
+    "library_access",
+    "paper_saved",
+    "literature_retrieval",
+    "methodology_builder",
+    "notes_writing",
+    "ori_chatbot",
+    "paper_analysis",
+    "plagiarism_check",
+    "word_counter",
+}
+ALLOWED_LOGIN_STATUSES = {"success", "blocked"}
+
+
+def _validated_token_identity(current_user) -> tuple[str, str]:
+    uid = (getattr(current_user, "_verified_uid", None) or current_user.username or "").strip()
+    email = (getattr(current_user, "_verified_email", None) or current_user.email or "").strip().lower()
+    if not email or len(email) > 254 or not _EMAIL_RE.match(email):
+        raise HTTPException(status_code=400, detail="Valid email not found in token")
+    return uid[:128], email
 
 
 # ---------------- Schemas ----------------
@@ -313,34 +341,44 @@ def audit_logs(limit: int = 50,
 
 # ---------------- Login Activity Tracking ----------------
 @router.post("/logins/record")
-def record_login(req: RecordLoginRequest, db: Session = Depends(get_db)):
-    """Public endpoint: records login activity and updates student photo if provided."""
-    email = req.email.strip().lower()
+def record_login(
+    req: RecordLoginRequest,
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Protected endpoint: records login activity using verified token identity."""
+    _, email = _validated_token_identity(current_user)
+    status = (req.status or "success").strip().lower()
+    if status not in ALLOWED_LOGIN_STATUSES:
+        raise HTTPException(status_code=400, detail="Invalid login status")
+    photo_url = (req.photo_url or "").strip()[:2048] or None
+    avatar_base64 = (req.avatar_base64 or "").strip()[:500000] or None
+
     student = db.query(Student).filter(Student.email == email).first()
     if not student:
         inst = db.query(Institution).first()
         student = Student(
             email=email,
-            name=email.split("@")[0],
+            name=email.split("@")[0][:120],
             institution_id=inst.id if inst else None,
-            photo_url=req.photo_url,
+            photo_url=photo_url,
             status="active",
         )
         db.add(student)
         db.commit()
         db.refresh(student)
     else:
-        if req.photo_url:
-            student.photo_url = req.photo_url
-        if req.avatar_base64:
-            student.avatar_base64 = req.avatar_base64
+        if photo_url:
+            student.photo_url = photo_url
+        if avatar_base64:
+            student.avatar_base64 = avatar_base64
         student.last_active_at = datetime.utcnow()
 
     log_entry = StudentLoginLog(
         student_id=student.id,
         email=email,
         login_time=datetime.utcnow(),
-        status=req.status,
+        status=status,
     )
     db.add(log_entry)
     db.commit()
@@ -417,23 +455,31 @@ def recent_logins(limit: int = 50,
     return results
 
 
-# ---------------- Usage recording (called from the app, optional) --------
+# ---------------- Usage recording (called from the app) --------
 @router.post("/usage/record")
-def record_usage(req: RecordUsageRequest, db: Session = Depends(get_db)):
-    """Public endpoint — the mobile app can call this to log usage.
-    No auth required (it's fire-and-forget), but only safe fields are accepted."""
+def record_usage(
+    req: RecordUsageRequest,
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Protected endpoint: records usage using verified token identity."""
+    event_type = (req.event_type or "").strip()
+    if not event_type or len(event_type) > 64 or event_type not in ALLOWED_USAGE_EVENTS:
+        raise HTTPException(status_code=400, detail="Invalid event_type")
+
+    uid, email = _validated_token_identity(current_user)
     student = None
-    if req.student_external_uid:
+    if uid:
         student = db.query(Student).filter(
-            Student.external_uid == req.student_external_uid).first()
-    if not student and req.student_email:
-        email = req.student_email.strip().lower()
+            Student.external_uid == uid).first()
+    if not student and email:
         student = db.query(Student).filter(Student.email == email).first()
         if not student:
             inst = db.query(Institution).first()
             student = Student(
+                external_uid=uid or None,
                 email=email,
-                name=email.split("@")[0],
+                name=email.split("@")[0][:120],
                 institution_id=inst.id if inst else None,
                 status="active",
             )
@@ -444,7 +490,7 @@ def record_usage(req: RecordUsageRequest, db: Session = Depends(get_db)):
     ev = UsageEvent(
         student_id=student.id if student else None,
         institution_id=student.institution_id if student else None,
-        event_type=req.event_type,
+        event_type=event_type,
     )
     db.add(ev)
     if student:
@@ -455,22 +501,28 @@ def record_usage(req: RecordUsageRequest, db: Session = Depends(get_db)):
 
 # ---------------- Student self-registration (called from app) --------
 @router.post("/students/register")
-def register_student(req: RegisterStudentRequest, db: Session = Depends(get_db)):
-    """App calls this when a new user signs up. Idempotent by email."""
-    email = req.email.strip().lower()
+def register_student(
+    req: RegisterStudentRequest,
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Protected endpoint: registers student using verified token identity."""
+    uid, email = _validated_token_identity(current_user)
+    clean_name = (req.name or "").strip()[:120] or email.split("@")[0][:120]
+
     existing = db.query(Student).filter(Student.email == email).first()
     if existing:
-        if req.external_uid and not existing.external_uid:
-            existing.external_uid = req.external_uid
+        if uid and not existing.external_uid:
+            existing.external_uid = uid
             db.commit()
         return {"id": existing.id, "created": False}
 
     # Attach to the default institution (single-tenant MVP)
     inst = db.query(Institution).first()
     s = Student(
-        external_uid=req.external_uid,
+        external_uid=uid or None,
         email=email,
-        name=req.name or email.split("@")[0],
+        name=clean_name,
         institution_id=inst.id if inst else None,
     )
     db.add(s); db.commit(); db.refresh(s)
