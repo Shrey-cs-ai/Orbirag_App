@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_constants.dart';
+import '../services/chat_history_service.dart';
 import '../services/pdf_service.dart';
 import '../services/usage_service.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/bottom_nav_bar.dart';
 import '../widgets/app_brand_title.dart';
+import '../widgets/chat_history_drawer.dart';
 import 'chat_with_pdf_screen.dart';
 import 'paste_text_screen.dart';
 
@@ -42,6 +44,11 @@ class _PaperOrbitScreenState extends State<PaperOrbitScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       drawer: const AppDrawer(),
+      endDrawer: ChatHistoryDrawer(
+        sessionType: 'paper_orbit',
+        onSelectConversation: _openHistoryConversation,
+        onNewChat: () {},
+      ),
       appBar: AppBar(
         backgroundColor: AppColors.white,
         elevation: 0,
@@ -55,6 +62,16 @@ class _PaperOrbitScreenState extends State<PaperOrbitScreen> {
           ),
         ),
         title: const AppBrandTitle(),
+        actions: [
+          Builder(
+            builder: (context) => IconButton(
+              icon: const Icon(Icons.history_rounded,
+                  color: AppColors.textPrimary),
+              tooltip: 'Chat History',
+              onPressed: () => Scaffold.of(context).openEndDrawer(),
+            ),
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -464,6 +481,40 @@ class _PaperOrbitScreenState extends State<PaperOrbitScreen> {
       const SnackBar(
         content: Text('Text added successfully!'),
         backgroundColor: AppColors.success,
+      ),
+    );
+  }
+
+  // ---- Open a past Paper Orbit conversation from History ----
+  Future<void> _openHistoryConversation(ChatConversationSummary summary) async {
+    final detail =
+        await ChatHistoryService.instance.getConversation(summary.id);
+    if (!mounted) return;
+    if (detail == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not load conversation')),
+      );
+      return;
+    }
+
+    final title = (detail['title'] as String?)?.trim().isNotEmpty == true
+        ? (detail['title'] as String).trim()
+        : summary.title;
+    final paperId = detail['paper_id'] as String? ??
+        summary.paperId ??
+        _pdfService.firstPdfSource?['paper_id'] as String?;
+    final msgs = detail['messages'] as List<ChatMessageItem>? ?? [];
+
+    UsageService.recordEvent('paper_orbit');
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ChatWithPdfScreen(
+          paperTitle: title,
+          fileName: title,
+          paperId: paperId,
+          initialConversationId: summary.id,
+          initialMessages: msgs,
+        ),
       ),
     );
   }

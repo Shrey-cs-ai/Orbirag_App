@@ -16,12 +16,16 @@ class ChatWithPdfScreen extends StatefulWidget {
   final String paperTitle;
   final String fileName;
   final String? paperId;
+  final String? initialConversationId;
+  final List<ChatMessageItem>? initialMessages;
 
   const ChatWithPdfScreen({
     super.key,
     this.paperTitle = "Untitled Paper",
     this.fileName = "document.pdf",
     this.paperId,
+    this.initialConversationId,
+    this.initialMessages,
   });
 
   @override
@@ -50,8 +54,31 @@ class _ChatWithPdfScreenState extends State<ChatWithPdfScreen> {
   @override
   void initState() {
     super.initState();
-    // Restore last PDF conversation ID if any
-    _activeConversationId = _aiService.lastPdfConversationId;
+    if (widget.initialConversationId != null &&
+        widget.initialMessages != null) {
+      _activeConversationId = widget.initialConversationId;
+      _aiService.lastPdfConversationId = widget.initialConversationId;
+      _messages
+        ..clear()
+        ..add({
+          "isUser": false,
+          "text":
+              "Ready to explore\n\nLoaded from history. Continue the conversation.",
+          "time": _getCurrentTime(),
+        });
+      for (final m in widget.initialMessages!) {
+        _messages.add({
+          "text": m.content,
+          "isUser": m.role == 'user',
+          "time": m.createdAt != null
+              ? _formatTime(m.createdAt!)
+              : _getCurrentTime(),
+        });
+      }
+    } else {
+      // Restore last PDF conversation ID if any
+      _activeConversationId = _aiService.lastPdfConversationId;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
   }
 
@@ -63,15 +90,17 @@ class _ChatWithPdfScreenState extends State<ChatWithPdfScreen> {
     super.dispose();
   }
 
-  String _getCurrentTime() {
-    final now = DateTime.now();
-    final hour = now.hour > 12
-        ? now.hour - 12
-        : (now.hour == 0 ? 12 : now.hour);
-    final minute = now.minute.toString().padLeft(2, '0');
-    final ampm = now.hour >= 12 ? 'PM' : 'AM';
+  String _formatTime(DateTime dt) {
+    final local = dt.toLocal();
+    final hour = local.hour > 12
+        ? local.hour - 12
+        : (local.hour == 0 ? 12 : local.hour);
+    final minute = local.minute.toString().padLeft(2, '0');
+    final ampm = local.hour >= 12 ? 'PM' : 'AM';
     return '$hour:$minute $ampm';
   }
+
+  String _getCurrentTime() => _formatTime(DateTime.now());
 
   // ---- SEND ----
   Future<void> _sendMessage() async {
@@ -277,7 +306,7 @@ class _ChatWithPdfScreenState extends State<ChatWithPdfScreen> {
           "text": m.content,
           "isUser": m.role == 'user',
           "time": m.createdAt != null
-              ? '${m.createdAt!.hour}:${m.createdAt!.minute.toString().padLeft(2, '0')}'
+              ? _formatTime(m.createdAt!)
               : _getCurrentTime(),
         });
       }

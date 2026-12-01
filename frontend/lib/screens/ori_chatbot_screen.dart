@@ -39,14 +39,17 @@ class _OriChatScreenState extends State<OriChatScreen> {
     });
   }
 
-  static String _getCurrentTime() {
-    final now = DateTime.now();
-    final hour =
-        now.hour > 12 ? now.hour - 12 : (now.hour == 0 ? 12 : now.hour);
-    final minute = now.minute.toString().padLeft(2, '0');
-    final ampm = now.hour >= 12 ? 'PM' : 'AM';
+  static String _formatTime(DateTime dt) {
+    final local = dt.toLocal();
+    final hour = local.hour > 12
+        ? local.hour - 12
+        : (local.hour == 0 ? 12 : local.hour);
+    final minute = local.minute.toString().padLeft(2, '0');
+    final ampm = local.hour >= 12 ? 'PM' : 'AM';
     return '$hour:$minute $ampm';
   }
+
+  static String _getCurrentTime() => _formatTime(DateTime.now());
 
   @override
   void dispose() {
@@ -81,6 +84,7 @@ class _OriChatScreenState extends State<OriChatScreen> {
           await ChatHistoryService.instance.getConversation(summary.id);
       if (!mounted) return;
       if (detail == null) {
+        setState(() => _isTyping = false);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Could not load conversation')),
         );
@@ -102,7 +106,7 @@ class _OriChatScreenState extends State<OriChatScreen> {
           "text": m.content,
           "isUser": m.role == 'user',
           "time": m.createdAt != null
-              ? '${m.createdAt!.hour}:${m.createdAt!.minute.toString().padLeft(2, '0')}'
+              ? _formatTime(m.createdAt!)
               : _getCurrentTime(),
         });
       }

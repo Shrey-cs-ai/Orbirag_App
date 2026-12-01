@@ -24,17 +24,20 @@ class ChatConversationSummary {
   });
 
   factory ChatConversationSummary.fromJson(Map<String, dynamic> json) {
+    final rawTitle = (json['title'] as String?)?.trim();
     return ChatConversationSummary(
-      id: json['id'] as String? ?? '',
-      title: json['title'] as String? ?? 'Untitled Chat',
-      sessionType: json['session_type'] as String? ?? 'ori_chat',
-      paperId: json['paper_id'] as String?,
-      messageCount: json['message_count'] as int? ?? 0,
+      id: json['id']?.toString() ?? '',
+      title: (rawTitle != null && rawTitle.isNotEmpty) ? rawTitle : 'New Chat',
+      sessionType: (json['session_type'] as String?)?.trim().isNotEmpty == true
+          ? (json['session_type'] as String).trim()
+          : 'ori_chat',
+      paperId: json['paper_id']?.toString(),
+      messageCount: (json['message_count'] as num?)?.toInt() ?? 0,
       createdAt: json['created_at'] != null
-          ? DateTime.tryParse(json['created_at'] as String)
+          ? DateTime.tryParse(json['created_at'].toString())?.toLocal()
           : null,
       updatedAt: json['updated_at'] != null
-          ? DateTime.tryParse(json['updated_at'] as String)
+          ? DateTime.tryParse(json['updated_at'].toString())?.toLocal()
           : null,
     );
   }
@@ -57,12 +60,12 @@ class ChatMessageItem {
 
   factory ChatMessageItem.fromJson(Map<String, dynamic> json) {
     return ChatMessageItem(
-      id: json['id'] as String? ?? '',
-      role: json['role'] as String? ?? 'user',
-      content: json['content'] as String? ?? '',
+      id: json['id']?.toString() ?? '',
+      role: json['role']?.toString() ?? 'user',
+      content: json['content']?.toString() ?? '',
       sources: json['sources'],
       createdAt: json['created_at'] != null
-          ? DateTime.tryParse(json['created_at'] as String)
+          ? DateTime.tryParse(json['created_at'].toString())?.toLocal()
           : null,
     );
   }
@@ -76,8 +79,8 @@ class ChatHistoryService {
   String? get currentUserId => FirebaseAuth.instance.currentUser?.uid;
 
   List<String> get _baseUrls => [
-        AppConstants.researchBaseUrl,
         AppConstants.chatBaseUrl,
+        AppConstants.researchBaseUrl,
       ];
 
   /// Fetches conversation list filtered by session_type ('ori_chat' or 'paper_orbit')
@@ -110,10 +113,14 @@ class ChatHistoryService {
 
         if (response.statusCode == 200) {
           final data = jsonDecode(response.body);
-          final list = (data['conversations'] as List? ?? []);
-          return list
-              .map((item) => ChatConversationSummary.fromJson(
-                  item as Map<String, dynamic>))
+          final List rawList = data is List
+              ? data
+              : (data is Map<String, dynamic>
+                  ? (data['conversations'] as List? ?? [])
+                  : []);
+          return rawList
+              .whereType<Map<String, dynamic>>()
+              .map(ChatConversationSummary.fromJson)
               .toList();
         }
       } catch (e) {
