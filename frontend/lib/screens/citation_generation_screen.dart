@@ -279,8 +279,9 @@ class _CitationGeneratorScreenState extends State<CitationGeneratorScreen>
       backgroundColor: AppColors.background,
       drawer: const AppDrawer(),
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: true,
         leading: Builder(
           builder: (context) => IconButton(
@@ -346,7 +347,7 @@ class _CitationGeneratorScreenState extends State<CitationGeneratorScreen>
                                 ? FontWeight.w600
                                 : FontWeight.w400,
                           ),
-                          backgroundColor: AppColors.white,
+                          backgroundColor: AppColors.cardBg,
                           side: BorderSide(
                             color: selected
                                 ? AppColors.primary
@@ -377,9 +378,10 @@ class _CitationGeneratorScreenState extends State<CitationGeneratorScreen>
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Container(
               decoration: BoxDecoration(
-                color: AppColors.white,
-                borderRadius: BorderRadius.circular(10),
+                color: AppColors.cardBg,
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: AppColors.border),
+                boxShadow: AppShadows.soft,
               ),
               child: TabBar(
                 controller: _tabController,
@@ -487,9 +489,10 @@ class _CitationGeneratorScreenState extends State<CitationGeneratorScreen>
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
+        boxShadow: AppShadows.soft,
       ),
       child: Column(
         children: [
@@ -596,9 +599,10 @@ class _CitationGeneratorScreenState extends State<CitationGeneratorScreen>
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(14),
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
+        boxShadow: AppShadows.soft,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -783,9 +787,10 @@ class _CitationGeneratorScreenState extends State<CitationGeneratorScreen>
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
+        boxShadow: AppShadows.soft,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -803,30 +808,32 @@ class _CitationGeneratorScreenState extends State<CitationGeneratorScreen>
     return TextField(
       controller: controller,
       keyboardType: keyboardType,
-      style: const TextStyle(fontSize: 14),
+      style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
-        labelStyle: const TextStyle(fontSize: 13),
+        filled: true,
+        fillColor: AppColors.inputFill,
+        labelStyle: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
         hintStyle: const TextStyle(
           fontSize: 13,
           color: AppColors.hintText,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: AppColors.border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.primary),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.6),
         ),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 14,
+          horizontal: 16,
+          vertical: 16,
         ),
       ),
     );

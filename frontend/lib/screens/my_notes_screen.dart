@@ -116,8 +116,9 @@ class _MyNotesScreenState extends State<MyNotesScreen> {
       backgroundColor: AppColors.background,
       drawer: const AppDrawer(),
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: true,
         leading: Builder(
           builder: (context) => IconButton(
@@ -135,9 +136,11 @@ class _MyNotesScreenState extends State<MyNotesScreen> {
                 ),
                 decoration: const InputDecoration(
                   hintText: 'Search notes...',
-                  hintStyle: TextStyle(color: AppColors.textSecondary),
-                  border: InputBorder.none,
-                  contentPadding: EdgeInsets.symmetric(vertical: 8),
+                  hintStyle: TextStyle(color: AppColors.hintText),
+                  filled: true,
+                  fillColor: AppColors.inputFill,
+                  contentPadding:
+                      EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                 ),
                 onChanged: _searchNotes,
               )
@@ -253,16 +256,10 @@ class _MyNotesScreenState extends State<MyNotesScreen> {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(14),
+          color: AppColors.cardBg,
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.border),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.02),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          boxShadow: AppShadows.soft,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

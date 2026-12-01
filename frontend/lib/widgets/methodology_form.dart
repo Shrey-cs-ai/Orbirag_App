@@ -295,9 +295,8 @@ class _MethodologyFormState extends State<MethodologyForm> {
                 color: AppColors.hintText,
                 fontSize: 13,
               ),
-              border: InputBorder.none,
-              contentPadding: EdgeInsets.zero,
-              isDense: true,
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             ),
           ),
         ],

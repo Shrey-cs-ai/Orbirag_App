@@ -153,8 +153,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
       backgroundColor: AppColors.background,
       drawer: const AppDrawer(),
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: true,
         leading: Builder(
           builder: (context) => IconButton(
@@ -236,9 +237,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
                     Container(
                       decoration: BoxDecoration(
-                        color: AppColors.white,
-                        borderRadius: BorderRadius.circular(12),
+                        color: AppColors.cardBg,
+                        borderRadius: BorderRadius.circular(14),
                         border: Border.all(color: AppColors.border),
+                        boxShadow: AppShadows.soft,
                       ),
                       child: TextField(
                         controller: _searchController,
@@ -247,7 +249,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           hintText:
                               'Search notes, ideas, citations, drafts...',
                           hintStyle: TextStyle(
-                            color: AppColors.textSecondary,
+                            color: AppColors.hintText,
                             fontSize: 14,
                           ),
                           prefixIcon: Icon(
@@ -255,9 +257,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
                             color: AppColors.textSecondary,
                             size: 20,
                           ),
+                          filled: true,
+                          fillColor: Colors.transparent,
                           border: InputBorder.none,
-                          contentPadding:
-                              EdgeInsets.symmetric(vertical: 14),
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          contentPadding: EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 16),
                         ),
                       ),
                     ),
@@ -416,21 +422,15 @@ class _LibraryScreenState extends State<LibraryScreen> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(14),
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: item.isPinned
-              ? AppColors.primary.withValues(alpha: 0.3)
+              ? AppColors.primary.withValues(alpha: 0.35)
               : AppColors.border,
           width: item.isPinned ? 1.5 : 1,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: AppShadows.soft,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

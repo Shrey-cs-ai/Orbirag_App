@@ -326,8 +326,8 @@ class _GuidedTopicScopingScreenState extends State<GuidedTopicScopingScreen> {
                   hintText: 'e.g., impact of algorithmic feeds on teen anxiety',
                   hintStyle:
                       TextStyle(color: AppColors.hintText, fontSize: 14),
-                  border: InputBorder.none,
-                  contentPadding: EdgeInsets.zero,
+                  contentPadding:
+                      EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                 ),
               ),
             ],
@@ -476,8 +476,8 @@ class _GuidedTopicScopingScreenState extends State<GuidedTopicScopingScreen> {
                     color: AppColors.hintText,
                     fontSize: 14,
                   ),
-                  border: InputBorder.none,
-                  contentPadding: EdgeInsets.zero,
+                  contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16, vertical: 16),
                 ),
               ),
             ],

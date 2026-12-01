@@ -131,7 +131,7 @@ class AppSpacing {
   static const EdgeInsets page = EdgeInsets.symmetric(horizontal: 20, vertical: 16);
   static const EdgeInsets card = EdgeInsets.all(16);
   static const EdgeInsets cardCompact = EdgeInsets.all(12);
-  static const EdgeInsets input = EdgeInsets.symmetric(horizontal: 16, vertical: 14);
+  static const EdgeInsets input = EdgeInsets.symmetric(horizontal: 16, vertical: 16);
 }
 
 /// Corner Radius Tokens

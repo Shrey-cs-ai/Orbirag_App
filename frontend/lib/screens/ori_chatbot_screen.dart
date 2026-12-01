@@ -401,24 +401,18 @@ class _OriChatScreenState extends State<OriChatScreen> {
                             Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 16,
-                                vertical: 12,
+                                vertical: 13,
                               ),
                               decoration: BoxDecoration(
                                 color: AppColors.cardBg,
                                 borderRadius: const BorderRadius.only(
-                                  topLeft: Radius.circular(16),
-                                  topRight: Radius.circular(16),
+                                  topLeft: Radius.circular(18),
+                                  topRight: Radius.circular(18),
                                   bottomLeft: Radius.circular(4),
-                                  bottomRight: Radius.circular(16),
+                                  bottomRight: Radius.circular(18),
                                 ),
                                 border: Border.all(color: AppColors.border),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppColors.softShadow,
-                                    blurRadius: 6,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ],
+                                boxShadow: AppShadows.soft,
                               ),
                               child: SafeChatText(
                                 message,
@@ -460,7 +454,7 @@ class _OriChatScreenState extends State<OriChatScreen> {
 
           // Input area
           Container(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
             decoration: const BoxDecoration(
               color: AppColors.background,
               border: Border(top: BorderSide(color: AppColors.border)),
@@ -473,8 +467,9 @@ class _OriChatScreenState extends State<OriChatScreen> {
                   child: Container(
                     decoration: BoxDecoration(
                       color: AppColors.cardBg,
-                      borderRadius: BorderRadius.circular(24),
+                      borderRadius: BorderRadius.circular(26),
                       border: Border.all(color: AppColors.border),
+                      boxShadow: AppShadows.soft,
                     ),
                     child: Row(
                       children: [
@@ -485,14 +480,21 @@ class _OriChatScreenState extends State<OriChatScreen> {
                             maxLines: null,
                             minLines: 1,
                             textInputAction: TextInputAction.newline,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              color: AppColors.textPrimary,
+                            ),
                             decoration: const InputDecoration(
                               hintText: "Type a message...",
-                              hintStyle:
-                                  TextStyle(color: AppColors.textSecondary),
+                              hintStyle: TextStyle(color: AppColors.hintText),
+                              filled: true,
+                              fillColor: Colors.transparent,
                               border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
                               contentPadding: EdgeInsets.symmetric(
                                 horizontal: 16,
-                                vertical: 12,
+                                vertical: 16,
                               ),
                             ),
                             onSubmitted: (_) => _sendMessage(),
@@ -503,7 +505,7 @@ class _OriChatScreenState extends State<OriChatScreen> {
                           icon:
                               const Icon(Icons.mic, color: AppColors.secondary),
                           onPressed: _handleVoiceInput,
-                          padding: EdgeInsets.zero,
+                          padding: const EdgeInsets.only(right: 8),
                           constraints: const BoxConstraints(),
                         ),
                       ],
@@ -559,16 +561,10 @@ class _OriChatScreenState extends State<OriChatScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: AppColors.cardBg,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: AppColors.border),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          boxShadow: AppShadows.soft,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

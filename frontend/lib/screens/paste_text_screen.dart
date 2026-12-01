@@ -148,9 +148,8 @@ class _PasteTextScreenState extends State<PasteTextScreen> {
                       hintText: 'e.g., My research notes',
                       hintStyle:
                           TextStyle(color: AppColors.hintText, fontSize: 14),
-                      border: InputBorder.none,
-                      contentPadding: EdgeInsets.zero,
-                      isDense: true,
+                      contentPadding:
+                          EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                     ),
                   ),
                 ],
@@ -214,8 +213,8 @@ class _PasteTextScreenState extends State<PasteTextScreen> {
                               'Paste or type the text you want to chat with…',
                           hintStyle: TextStyle(
                               color: AppColors.hintText, fontSize: 14),
-                          border: InputBorder.none,
-                          contentPadding: EdgeInsets.zero,
+                          contentPadding: EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 16),
                         ),
                         style: const TextStyle(
                             fontSize: 14,

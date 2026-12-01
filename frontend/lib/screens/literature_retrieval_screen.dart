@@ -318,8 +318,8 @@ class _LiteratureRetrievalScreenState extends State<LiteratureRetrievalScreen> {
             decoration: const InputDecoration(
               hintText: 'Paste your topic, question, or abstract here...',
               hintStyle: TextStyle(color: AppColors.hintText, fontSize: 14),
-              border: InputBorder.none,
-              contentPadding: EdgeInsets.zero,
+              contentPadding:
+                  EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             ),
           ),
           const SizedBox(height: 8),

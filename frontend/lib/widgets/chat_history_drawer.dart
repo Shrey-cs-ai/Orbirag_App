@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/chat_history_service.dart';
 import '../utils/app_colors.dart';
+import '../utils/app_constants.dart';
 
 class ChatHistoryDrawer extends StatefulWidget {
   final String sessionType; // 'ori_chat' or 'paper_orbit'
@@ -65,20 +66,21 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF22252D),
+        backgroundColor: AppColors.cardBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text(
           'Delete Chat',
-          style: TextStyle(color: Colors.white, fontSize: 18),
+          style: TextStyle(color: AppColors.textPrimary, fontSize: 18),
         ),
         content: Text(
           'Are you sure you want to delete "${conv.title}"?',
-          style: const TextStyle(color: Colors.white70, fontSize: 14),
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
+            child: const Text('Cancel',
+                style: TextStyle(color: AppColors.textSecondary)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -161,7 +163,7 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
     final isPdf = widget.sessionType == 'paper_orbit';
 
     return Drawer(
-      backgroundColor: const Color(0xFF17191E), // DeepSeek-style dark slate
+      backgroundColor: AppColors.background,
       child: SafeArea(
         child: Column(
           children: [
@@ -173,7 +175,7 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
                   Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.2),
+                      color: AppColors.primary.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(
@@ -186,15 +188,16 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
                   Text(
                     isPdf ? 'Paper Orbit History' : 'Ori Chat History',
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       fontSize: 16,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w700,
                       letterSpacing: 0.2,
                     ),
                   ),
                   const Spacer(),
                   IconButton(
-                    icon: const Icon(Icons.close, color: Colors.white54, size: 20),
+                    icon: const Icon(Icons.close,
+                        color: AppColors.textSecondary, size: 20),
                     tooltip: 'Close',
                     onPressed: () => Navigator.of(context).pop(),
                   ),
@@ -214,12 +217,13 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
                 child: Container(
                   height: 46,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF23262F),
+                    color: AppColors.cardBg,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: AppColors.primary.withValues(alpha: 0.35),
                       width: 1,
                     ),
+                    boxShadow: AppShadows.soft,
                   ),
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   child: Row(
@@ -236,7 +240,7 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
                       Text(
                         isPdf ? '+ New Paper Chat' : '+ New Chat',
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
@@ -248,7 +252,7 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
             ),
 
             const SizedBox(height: 6),
-            const Divider(color: Color(0xFF282B33), height: 1),
+            const Divider(color: AppColors.border, height: 1),
 
             // Conversations List
             Expanded(
@@ -267,22 +271,23 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
                               Icon(
                                 Icons.chat_bubble_outline_rounded,
                                 size: 48,
-                                color: Colors.white.withValues(alpha: 0.2),
+                                color: AppColors.textSecondary
+                                    .withValues(alpha: 0.25),
                               ),
                               const SizedBox(height: 12),
                               const Text(
                                 'No chat history yet.',
                                 style: TextStyle(
-                                  color: Colors.white60,
+                                  color: AppColors.textSecondary,
                                   fontSize: 14,
-                                  fontWeight: FontWeight.w500,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                               const SizedBox(height: 4),
                               const Text(
                                 'Start a conversation to see it here',
                                 style: TextStyle(
-                                  color: Colors.white38,
+                                  color: AppColors.hintText,
                                   fontSize: 12,
                                 ),
                               ),
@@ -291,7 +296,7 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
                         )
                       : RefreshIndicator(
                           color: AppColors.primary,
-                          backgroundColor: const Color(0xFF23262F),
+                          backgroundColor: AppColors.cardBg,
                           onRefresh: _loadHistory,
                           child: ListView.builder(
                             physics: const AlwaysScrollableScrollPhysics(),
@@ -312,7 +317,7 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
                                     child: Text(
                                       groupName.toUpperCase(),
                                       style: const TextStyle(
-                                        color: Color(0xFF7E8492),
+                                        color: AppColors.textSecondary,
                                         fontSize: 11,
                                         fontWeight: FontWeight.w700,
                                         letterSpacing: 0.8,
@@ -366,38 +371,38 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
         conv.title.trim().isNotEmpty ? conv.title : 'New Chat';
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 4),
+      margin: const EdgeInsets.only(bottom: 6),
       decoration: BoxDecoration(
         color: isSelected
-            ? AppColors.primary.withValues(alpha: 0.2)
-            : Colors.transparent,
-        borderRadius: BorderRadius.circular(10),
-        border: isSelected
-            ? Border.all(
-                color: AppColors.primary.withValues(alpha: 0.4),
-                width: 1,
-              )
-            : null,
+            ? AppColors.primary.withValues(alpha: 0.1)
+            : AppColors.cardBg,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isSelected
+              ? AppColors.primary.withValues(alpha: 0.4)
+              : AppColors.border,
+          width: 1,
+        ),
       ),
       child: ListTile(
         dense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         leading: Icon(
           isPaperOrbit
               ? Icons.description_outlined
               : Icons.chat_bubble_outline_rounded,
           size: 17,
-          color: isSelected ? AppColors.primary : Colors.white60,
+          color: isSelected ? AppColors.primary : AppColors.textSecondary,
         ),
         title: Text(
           displayTitle,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            color: isSelected ? Colors.white : Colors.white70,
+            color: isSelected ? AppColors.primary : AppColors.textPrimary,
             fontSize: 13.5,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
           ),
         ),
         subtitle: Padding(
@@ -408,14 +413,14 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                 decoration: BoxDecoration(
                   color: isPaperOrbit
-                      ? AppColors.accent.withValues(alpha: 0.2)
-                      : AppColors.primary.withValues(alpha: 0.2),
+                      ? AppColors.sageLight
+                      : AppColors.lightPurple,
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
                   sessionLabel,
                   style: TextStyle(
-                    color: isPaperOrbit ? AppColors.accent : AppColors.primary,
+                    color: isPaperOrbit ? AppColors.sageDark : AppColors.primary,
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
                   ),
@@ -429,7 +434,7 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: Colors.white38,
+                      color: AppColors.hintText,
                       fontSize: 11,
                     ),
                   ),
@@ -451,10 +456,10 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
                 icon: const Icon(
                   Icons.delete_outline_rounded,
                   size: 17,
-                  color: Colors.white38,
+                  color: AppColors.textSecondary,
                 ),
                 tooltip: 'Delete',
-                hoverColor: Colors.red.withValues(alpha: 0.1),
+                hoverColor: AppColors.error.withValues(alpha: 0.1),
                 splashRadius: 18,
                 onPressed: () => _deleteConversation(conv),
               ),

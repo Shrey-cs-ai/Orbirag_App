@@ -351,8 +351,8 @@ class _MethodologyScreenState extends State<MethodologyScreen> {
                 color: AppColors.hintText,
                 fontSize: 14,
               ),
-              border: InputBorder.none,
-              contentPadding: EdgeInsets.zero,
+              contentPadding:
+                  EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             ),
           ),
           const SizedBox(height: 8),

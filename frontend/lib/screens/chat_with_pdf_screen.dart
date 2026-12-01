@@ -495,18 +495,17 @@ class _ChatWithPdfScreenState extends State<ChatWithPdfScreen> {
           const SizedBox(height: 8),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: AppColors.cardBg,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(18),
+                topRight: Radius.circular(18),
+                bottomLeft: Radius.circular(4),
+                bottomRight: Radius.circular(18),
+              ),
               border: Border.all(color: AppColors.border),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.softShadow,
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+              boxShadow: AppShadows.soft,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -615,7 +614,7 @@ class _ChatWithPdfScreenState extends State<ChatWithPdfScreen> {
 
   Widget _buildInputArea() {
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
       decoration: const BoxDecoration(
         color: AppColors.background,
         border: Border(top: BorderSide(color: AppColors.border)),
@@ -627,8 +626,9 @@ class _ChatWithPdfScreenState extends State<ChatWithPdfScreen> {
             child: Container(
               decoration: BoxDecoration(
                 color: AppColors.cardBg,
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(26),
                 border: Border.all(color: AppColors.border),
+                boxShadow: AppShadows.soft,
               ),
               child: Row(
                 children: [
@@ -639,21 +639,29 @@ class _ChatWithPdfScreenState extends State<ChatWithPdfScreen> {
                       maxLines: null,
                       minLines: 1,
                       textInputAction: TextInputAction.newline,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        color: AppColors.textPrimary,
+                      ),
                       decoration: const InputDecoration(
                         hintText: "Ask about this paper...",
-                        hintStyle:
-                            TextStyle(color: AppColors.textSecondary),
+                        hintStyle: TextStyle(color: AppColors.hintText),
+                        filled: true,
+                        fillColor: Colors.transparent,
                         border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
                         contentPadding: EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 12),
+                            horizontal: 16, vertical: 16),
                       ),
                       onSubmitted: (_) => _sendMessage(),
+                      onChanged: (_) => setState(() {}),
                     ),
                   ),
                   IconButton(
                     icon: const Icon(Icons.mic, color: AppColors.secondary),
                     onPressed: _handleVoiceInput,
-                    padding: EdgeInsets.zero,
+                    padding: const EdgeInsets.only(right: 8),
                     constraints: const BoxConstraints(),
                   ),
                 ],
