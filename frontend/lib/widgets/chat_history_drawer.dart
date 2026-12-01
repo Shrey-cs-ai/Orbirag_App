@@ -34,6 +34,14 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
     _loadHistory();
   }
 
+  @override
+  void didUpdateWidget(covariant ChatHistoryDrawer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.sessionType != widget.sessionType) {
+      _loadHistory();
+    }
+  }
+
   Future<void> _loadHistory() async {
     setState(() => _isLoading = true);
     try {
@@ -263,7 +271,7 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
                               ),
                               const SizedBox(height: 12),
                               const Text(
-                                'No chat history yet',
+                                'No chat history yet.',
                                 style: TextStyle(
                                   color: Colors.white60,
                                   fontSize: 14,
@@ -286,6 +294,7 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
                           backgroundColor: const Color(0xFF23262F),
                           onRefresh: _loadHistory,
                           child: ListView.builder(
+                            physics: const AlwaysScrollableScrollPhysics(),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 12,
                               vertical: 10,
@@ -323,9 +332,38 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
     );
   }
 
+  String _formatUpdatedAt(DateTime? dt) {
+    if (dt == null) return '';
+    final local = dt.toLocal();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = today.subtract(const Duration(days: 1));
+    final hour =
+        local.hour > 12 ? local.hour - 12 : (local.hour == 0 ? 12 : local.hour);
+    final minute = local.minute.toString().padLeft(2, '0');
+    final ampm = local.hour >= 12 ? 'PM' : 'AM';
+    final timeStr = '$hour:$minute $ampm';
+
+    if (_isSameDay(local, today)) {
+      return 'Today, $timeStr';
+    } else if (_isSameDay(local, yesterday)) {
+      return 'Yesterday, $timeStr';
+    }
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+    return '${months[local.month - 1]} ${local.day}, ${local.year}';
+  }
+
   Widget _buildConversationItem(ChatConversationSummary conv) {
     final isSelected = widget.activeConversationId == conv.id;
     final isDeleting = _deletingId == conv.id;
+    final isPaperOrbit = conv.sessionType == 'paper_orbit';
+    final sessionLabel = isPaperOrbit ? 'Paper Orbit' : 'Ori Chat';
+    final dateText = _formatUpdatedAt(conv.updatedAt ?? conv.createdAt);
+    final displayTitle =
+        conv.title.trim().isNotEmpty ? conv.title : 'New Chat';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 4),
@@ -343,23 +381,61 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
       ),
       child: ListTile(
         dense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         leading: Icon(
-          widget.sessionType == 'paper_orbit'
+          isPaperOrbit
               ? Icons.description_outlined
               : Icons.chat_bubble_outline_rounded,
           size: 17,
           color: isSelected ? AppColors.primary : Colors.white60,
         ),
         title: Text(
-          conv.title,
+          displayTitle,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: isSelected ? Colors.white : Colors.white70,
             fontSize: 13.5,
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+          ),
+        ),
+        subtitle: Padding(
+          padding: const EdgeInsets.only(top: 3),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                decoration: BoxDecoration(
+                  color: isPaperOrbit
+                      ? AppColors.accent.withValues(alpha: 0.2)
+                      : AppColors.primary.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  sessionLabel,
+                  style: TextStyle(
+                    color: isPaperOrbit ? AppColors.accent : AppColors.primary,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              if (dateText.isNotEmpty) ...[
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    dateText,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white38,
+                      fontSize: 11,
+                    ),
+                  ),
+                ),
+              ],
+            ],
           ),
         ),
         trailing: isDeleting
