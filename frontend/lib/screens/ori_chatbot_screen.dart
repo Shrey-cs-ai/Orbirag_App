@@ -270,7 +270,7 @@ class _OriChatScreenState extends State<OriChatScreen> {
             const Text(
               'Ori Chat',
               style: TextStyle(
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
                 fontSize: 18,
               ),
@@ -417,7 +417,7 @@ class _OriChatScreenState extends State<OriChatScreen> {
                               child: SafeChatText(
                                 message,
                                 style: const TextStyle(
-                                    fontSize: 15, height: 1.4),
+                                    fontSize: 14, height: 1.4),
                               ),
                             ),
                             if (msg['time'] != null) ...[
@@ -481,7 +481,7 @@ class _OriChatScreenState extends State<OriChatScreen> {
                             minLines: 1,
                             textInputAction: TextInputAction.newline,
                             style: const TextStyle(
-                              fontSize: 15,
+                              fontSize: 14,
                               color: AppColors.textPrimary,
                             ),
                             decoration: const InputDecoration(

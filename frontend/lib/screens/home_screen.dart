@@ -243,7 +243,10 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         title: Text(
           "Orbirag",
-          style: AppTextStyles.h2.copyWith(fontSize: 19),
+          style: AppTextStyles.h2.copyWith(
+            fontSize: 19,
+            fontWeight: FontWeight.w600,
+          ),
         ),
         centerTitle: true,
         actions: [

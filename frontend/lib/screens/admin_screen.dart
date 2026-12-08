@@ -195,7 +195,7 @@ class _LoginViewState extends State<_LoginView> {
           'Orbirag Admin',
           style: GoogleFonts.manrope(
             fontSize: 20,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
           ),
         ),
@@ -235,7 +235,7 @@ class _LoginViewState extends State<_LoginView> {
                   'Campus Admin Dashboard',
                   style: GoogleFonts.manrope(
                     fontSize: 18,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
                   ),
                 ),
@@ -382,7 +382,7 @@ class _DashboardViewState extends State<_DashboardView>
           'Orbirag Admin',
           style: GoogleFonts.manrope(
             fontSize: 20,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
           ),
         ),
@@ -891,8 +891,8 @@ class _DashboardTabState extends State<_DashboardTab> {
               Text(
                 'Research Activity',
                 style: GoogleFonts.manrope(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
                 ),
               ),
@@ -1533,8 +1533,8 @@ class _DashboardTabState extends State<_DashboardTab> {
               Text(
                 'Recent Admin Activity',
                 style: GoogleFonts.manrope(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
                 ),
               ),
@@ -3336,6 +3336,8 @@ class _LoginsTabState extends State<_LoginsTab> {
                                       fontSize: 12,
                                       color: AppColors.textSecondary,
                                     ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ],
                               ),
@@ -3786,6 +3788,8 @@ class _AuditTabState extends State<_AuditTab> {
                                 fontSize: 11,
                                 color: AppColors.textSecondary,
                               ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ],
                         ],

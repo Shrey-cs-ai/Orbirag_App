@@ -188,7 +188,7 @@ class AppTextStyles {
 
   // CORE TYPOGRAPHY HIERARCHY
   static const TextStyle h1 = TextStyle(
-    fontSize: 28,
+    fontSize: 24,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
     letterSpacing: -0.6,
@@ -204,7 +204,7 @@ class AppTextStyles {
   );
 
   static const TextStyle h3 = TextStyle(
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
     letterSpacing: -0.2,
@@ -212,21 +212,21 @@ class AppTextStyles {
   );
 
   static const TextStyle bodyLarge = TextStyle(
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: FontWeight.w400,
     color: AppColors.textPrimary,
-    height: 1.5,
+    height: 1.4,
   );
 
   static const TextStyle body = TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w400,
     color: AppColors.textPrimary,
-    height: 1.45,
+    height: 1.4,
   );
 
   static const TextStyle bodySmall = TextStyle(
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: FontWeight.w400,
     color: AppColors.textSecondary,
     height: 1.4,
@@ -234,7 +234,7 @@ class AppTextStyles {
 
   static const TextStyle caption = TextStyle(
     fontSize: 12,
-    fontWeight: FontWeight.w500,
+    fontWeight: FontWeight.w400,
     color: AppColors.textSecondary,
     height: 1.35,
   );
@@ -254,7 +254,7 @@ class AppTextStyles {
   );
 
   static const TextStyle headingLarge = TextStyle(
-    fontSize: 28,
+    fontSize: 24,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
     letterSpacing: -0.5,
@@ -285,7 +285,7 @@ class AppTextStyles {
   );
 
   static const TextStyle inputText = TextStyle(
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: FontWeight.w400,
     color: AppColors.textPrimary,
   );
@@ -297,7 +297,7 @@ class AppTextStyles {
   );
 
   static const TextStyle button = TextStyle(
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: FontWeight.w600,
     color: Colors.white,
     letterSpacing: 0.3,
@@ -317,14 +317,14 @@ class AppTextStyles {
   );
 
   static const TextStyle chatMessage = TextStyle(
-    fontSize: 15,
-    height: 1.45,
+    fontSize: 14,
+    height: 1.4,
     color: AppColors.textPrimary,
   );
 
   static const TextStyle chatUserMessage = TextStyle(
-    fontSize: 15,
-    height: 1.45,
+    fontSize: 14,
+    height: 1.4,
     color: Colors.white,
   );
 
@@ -392,7 +392,7 @@ class AppTextStyles {
   );
 
   static const TextStyle wordCounterHeader = TextStyle(
-    fontSize: 26,
+    fontSize: 22,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
   );
@@ -420,13 +420,13 @@ class AppTextStyles {
   );
 
   static const TextStyle onboardingTitle = TextStyle(
-    fontSize: 26,
+    fontSize: 24,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
   );
 
   static const TextStyle onboardingSubtitle = TextStyle(
-    fontSize: 15,
+    fontSize: 14,
     color: AppColors.textSecondary,
   );
 

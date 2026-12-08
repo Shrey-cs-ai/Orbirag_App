@@ -74,7 +74,6 @@ class _GuidedTopicScopingScreenState extends State<GuidedTopicScopingScreen> {
     super.dispose();
   }
 
-
   Future<void> _parseTopic() async {
     final topic = _topicController.text.trim();
     if (topic.isEmpty) {
@@ -199,7 +198,6 @@ class _GuidedTopicScopingScreenState extends State<GuidedTopicScopingScreen> {
     }
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -277,7 +275,7 @@ class _GuidedTopicScopingScreenState extends State<GuidedTopicScopingScreen> {
         const Text(
           "What's on your mind?",
           style: TextStyle(
-            fontSize: 24,
+            fontSize: 22,
             fontWeight: FontWeight.bold,
             color: AppColors.textPrimary,
           ),
@@ -321,7 +319,7 @@ class _GuidedTopicScopingScreenState extends State<GuidedTopicScopingScreen> {
                 controller: _topicController,
                 maxLines: 5,
                 autofocus: true,
-                style: const TextStyle(fontSize: 15, height: 1.5),
+                style: const TextStyle(fontSize: 14, height: 1.4),
                 decoration: const InputDecoration(
                   hintText: 'e.g., impact of algorithmic feeds on teen anxiety',
                   hintStyle:
@@ -469,7 +467,7 @@ class _GuidedTopicScopingScreenState extends State<GuidedTopicScopingScreen> {
               TextField(
                 controller: controller,
                 maxLines: 3,
-                style: const TextStyle(fontSize: 15, height: 1.4),
+                style: const TextStyle(fontSize: 14, height: 1.4),
                 decoration: InputDecoration(
                   hintText: field['example'],
                   hintStyle: const TextStyle(
@@ -660,10 +658,10 @@ class _GuidedTopicScopingScreenState extends State<GuidedTopicScopingScreen> {
                     ? _data.researchQuestion
                     : 'Research question',
                 style: const TextStyle(
-                  fontSize: 16,
+                  fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
-                  height: 1.5,
+                  height: 1.4,
                 ),
               ),
             ],
