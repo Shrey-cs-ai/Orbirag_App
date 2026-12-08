@@ -1,10 +1,14 @@
 """Admin API — /api/admin/*. All routes require Bearer token except /login."""
+import logging
+import os
+import re
+import smtplib
 import uuid
 from datetime import datetime, timedelta
+from email.message import EmailMessage
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, EmailStr, field_validator
-import re
+from pydantic import BaseModel, field_validator
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -13,42 +17,54 @@ try:
     from models import User
 except Exception:
     User = None
-from services.deps import get_current_user
 from models.admin_models import (
     Institution, AdminUser, AdminSession, Student, UsageEvent, StudentLoginLog, Invitation,
 )
 from services import admin_auth as auth
 from services import admin_service as svc
+from services.deps import get_current_user
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
+logger = logging.getLogger(__name__)
 
-ALLOWED_EVENT_TYPES = {
-    "literature_search",
-    "literature_retrieval",
-    "gap_analysis",
-    "citation_check",
-    "citation_generation",
-    "paper_saved",
-    "paper_analysis",
+_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+_INVITATION_EMAIL_RE = re.compile(
+    r"^[a-zA-Z0-9]+_[a-zA-Z0-9]+_[a-zA-Z0-9]+@[a-zA-Z0-9]+\.edu\.np$"
+)
+_INVITATION_EMAIL_ERROR = (
+    "Please use your institutional email format "
+    "(firstname_lastname_section@college.edu.np)"
+)
+_DEFAULT_APP_URL = "http://localhost:5000"
+ALLOWED_USAGE_EVENTS = {
     "paper_orbit",
-    "paper_completed",
+    "citation_generation",
+    "gap_analysis",
     "topic_scoping",
     "library_access",
+    "paper_saved",
+    "literature_retrieval",
     "methodology_builder",
     "notes_writing",
     "ori_chatbot",
+    "paper_analysis",
     "plagiarism_check",
     "word_counter",
 }
+ALLOWED_EVENT_TYPES = ALLOWED_USAGE_EVENTS | {
+    "literature_search",
+    "citation_check",
+    "paper_completed",
+}
+ALLOWED_LOGIN_STATUSES = {"success", "blocked"}
 
-INSTITUTIONAL_EMAIL_REGEX = re.compile(
-    r"^[a-zA-Z0-9]+_[a-zA-Z0-9]+_[a-zA-Z0-9]+@[a-zA-Z0-9.-]+\.edu\.np$",
-    re.IGNORECASE,
-)
-ERROR_INSTITUTIONAL_EMAIL = (
-    "Please use your institutional email format (firstname_lastname_section@college.edu.np)"
-)
 
+def _validated_token_identity(current_user) -> tuple[str, str]:
+    uid = (getattr(current_user, "_verified_uid", None) or current_user.username or "").strip()
+    email = (getattr(current_user, "_verified_email", None) or current_user.email or "").strip().lower()
+    if not email or len(email) > 254 or not _EMAIL_RE.match(email):
+        raise HTTPException(status_code=400, detail="Valid email not found in token")
+    return uid[:128], email
 
 # ---------------- Schemas ----------------
 class LoginRequest(BaseModel):
@@ -84,8 +100,8 @@ class InviteStudentRequest(BaseModel):
     @classmethod
     def validate_institutional_email(cls, v: str) -> str:
         clean = (v or "").strip().lower()
-        if not INSTITUTIONAL_EMAIL_REGEX.match(clean):
-            raise ValueError(ERROR_INSTITUTIONAL_EMAIL)
+        if not _INVITATION_EMAIL_RE.fullmatch(clean):
+            raise ValueError(_INVITATION_EMAIL_ERROR)
         return clean
 
 
@@ -131,6 +147,40 @@ def _invitation_dict(inv: Invitation) -> dict:
         "expires_at": inv.expires_at.isoformat() if inv.expires_at else None,
         "accepted_at": inv.accepted_at.isoformat() if inv.accepted_at else None,
     }
+
+
+def _send_invitation_email(recipient: str, invite_link: str) -> None:
+    try:
+        sender_email = os.getenv("SMTP_EMAIL", "").strip()
+        sender_password = os.getenv("SMTP_PASSWORD", "").strip()
+        if not sender_email or not sender_password:
+            raise RuntimeError("SMTP_EMAIL and SMTP_PASSWORD must be configured")
+
+        message = EmailMessage()
+        message["Subject"] = "Invitation to join Orbirag Campus"
+        message["From"] = sender_email
+        message["To"] = recipient
+        message.set_content(
+            "You have been invited to join Orbirag Campus. "
+            f"Click here to accept: {invite_link}"
+        )
+
+        with smtplib.SMTP("smtp.gmail.com", 587) as smtp:
+            smtp.starttls()
+            smtp.login(sender_email, sender_password)
+            smtp.send_message(message)
+    except Exception:
+        logger.exception("Failed to send invitation email to %s", recipient)
+    else:
+        print(f"[SMTP] Invitation email sent to {recipient}")
+
+
+def _invitation_link(token: str) -> str:
+    app_url = os.getenv("APP_URL", _DEFAULT_APP_URL).strip().rstrip("/")
+    link = f"{app_url}/#/accept-invite?token={token}"
+    print(f"[INVITE] Link generated: {link}")
+    return link
+
 
 def _student_dict(s: Student) -> dict:
     # Deliberately excludes any research content.
@@ -358,38 +408,33 @@ def record_login(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Secure endpoint: records login activity for verified student from token."""
-    verified_email = (current_user.email or "").strip().lower()
-    if not verified_email and hasattr(current_user, "username") and "@" in str(current_user.username):
-        verified_email = str(current_user.username).strip().lower()
-    verified_uid = getattr(current_user, "firebase_uid", None) or current_user.username
+    """Records login activity for the student identified by the verified token."""
+    uid, email = _validated_token_identity(current_user)
+    status = (req.status or "success").strip().lower()
+    if status not in ALLOWED_LOGIN_STATUSES:
+        raise HTTPException(status_code=400, detail="Invalid login status")
+    photo_url = (req.photo_url or "").strip()[:2048] or None
+    avatar_base64 = (req.avatar_base64 or "").strip()[:500000] or None
 
-    if not verified_email or "@" not in verified_email or len(verified_email) > 255:
-        raise HTTPException(status_code=400, detail="Invalid email format")
-
-    email = verified_email
-    student = db.query(Student).filter(
-        (Student.external_uid == verified_uid) | (Student.email == email)
-    ).first()
-
-    # Only assign institution if invited
-    inv = (
+    invitation = (
         db.query(Invitation)
-        .filter(Invitation.email == email, Invitation.status.in_(["pending", "accepted"]))
+        .filter(
+            Invitation.email == email,
+            Invitation.status.in_(["pending", "accepted"]),
+        )
         .order_by(Invitation.created_at.desc())
         .first()
     )
-
-    photo_url = req.photo_url[:2000] if req.photo_url else None
-    avatar_base64 = req.avatar_base64[:1000000] if req.avatar_base64 else None
-    status = "blocked" if req.status == "blocked" else "success"
+    student = db.query(Student).filter(Student.external_uid == uid).first()
+    if not student:
+        student = db.query(Student).filter(Student.email == email).first()
 
     if not student:
         student = Student(
-            external_uid=verified_uid,
+            external_uid=uid or None,
             email=email,
             name=email.split("@")[0][:128],
-            institution_id=inv.institution_id if inv else None,
+            institution_id=invitation.institution_id if invitation else None,
             photo_url=photo_url,
             avatar_base64=avatar_base64,
             status="active",
@@ -398,19 +443,19 @@ def record_login(
         db.commit()
         db.refresh(student)
     else:
-        if not student.external_uid and verified_uid:
-            student.external_uid = verified_uid
-        if not student.institution_id and inv:
-            student.institution_id = inv.institution_id
+        if not student.external_uid:
+            student.external_uid = uid or None
+        if not student.institution_id and invitation:
+            student.institution_id = invitation.institution_id
         if photo_url:
             student.photo_url = photo_url
         if avatar_base64:
             student.avatar_base64 = avatar_base64
         student.last_active_at = datetime.utcnow()
 
-    if inv and inv.status == "pending":
-        inv.status = "accepted"
-        inv.accepted_at = datetime.utcnow()
+    if invitation and invitation.status == "pending":
+        invitation.status = "accepted"
+        invitation.accepted_at = datetime.utcnow()
 
     log_entry = StudentLoginLog(
         student_id=student.id,
@@ -543,67 +588,70 @@ def recent_logins(limit: int = 50,
     return results
 
 
-# ---------------- Usage recording (called from the app, optional) --------
+# ---------------- Usage recording (called from the app) --------
 @router.post("/usage/record")
 def record_usage(
     req: RecordUsageRequest,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Secure endpoint: records usage event for verified student from token."""
+    """Records usage for the student identified by the verified token."""
     clean_event = (req.event_type or "").strip().lower()
     if not clean_event or clean_event not in ALLOWED_EVENT_TYPES or len(clean_event) > 64:
         raise HTTPException(status_code=400, detail=f"Invalid event_type: {req.event_type}")
 
-    verified_email = (current_user.email or "").strip().lower()
-    verified_uid = getattr(current_user, "firebase_uid", None) or current_user.username
-
-    if verified_email and (len(verified_email) > 255 or "@" not in verified_email):
-        raise HTTPException(status_code=400, detail="Invalid email format")
-
+    uid, email = _validated_token_identity(current_user)
     student = None
-    if verified_uid:
-        student = db.query(Student).filter(Student.external_uid == verified_uid).first()
-    if not student and verified_email:
-        student = db.query(Student).filter(Student.email == verified_email).first()
-        if not student:
-            inv = (
+    if uid:
+        student = db.query(Student).filter(Student.external_uid == uid).first()
+    if not student and email:
+        student = db.query(Student).filter(
+            Student.email == email).first()
+    invitation = None
+    if not student:
+        invitation = (
+            db.query(Invitation)
+            .filter(
+                Invitation.email == email,
+                Invitation.status.in_(["pending", "accepted"]),
+            )
+            .order_by(Invitation.created_at.desc())
+            .first()
+        )
+        student = Student(
+            external_uid=uid or None,
+            email=email,
+            name=email.split("@")[0][:128],
+            institution_id=invitation.institution_id if invitation else None,
+            status="active",
+        )
+        db.add(student)
+        db.commit()
+        db.refresh(student)
+    else:
+        if not student.institution_id:
+            invitation = (
                 db.query(Invitation)
-                .filter(Invitation.email == verified_email, Invitation.status.in_(["pending", "accepted"]))
+                .filter(
+                    Invitation.email == email,
+                    Invitation.status.in_(["pending", "accepted"]),
+                )
                 .order_by(Invitation.created_at.desc())
                 .first()
             )
-            student = Student(
-                external_uid=verified_uid,
-                email=verified_email,
-                name=verified_email.split("@")[0][:128],
-                institution_id=inv.institution_id if inv else None,
-                status="active",
-            )
-            db.add(student)
-            db.commit()
-            db.refresh(student)
-        elif not student.institution_id:
-            inv = (
-                db.query(Invitation)
-                .filter(Invitation.email == verified_email, Invitation.status.in_(["pending", "accepted"]))
-                .order_by(Invitation.created_at.desc())
-                .first()
-            )
-            if inv:
-                student.institution_id = inv.institution_id
-            if verified_uid and not student.external_uid:
-                student.external_uid = verified_uid
-            db.commit()
+            if invitation:
+                student.institution_id = invitation.institution_id
+        if uid and not student.external_uid:
+            student.external_uid = uid
+        db.commit()
 
     ev = UsageEvent(
-        student_id=student.id if student else None,
-        institution_id=student.institution_id if student else None,
+        student_id=student.id,
+        institution_id=student.institution_id,
         event_type=clean_event,
     )
     db.add(ev)
-    if student:
-        student.last_active_at = datetime.utcnow()
+    student.last_active_at = datetime.utcnow()
     db.commit()
     return {"ok": True}
 
@@ -615,55 +663,51 @@ def register_student(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Secure endpoint: app calls this when a new user signs up. Uses verified token credentials."""
-    verified_email = (current_user.email or "").strip().lower()
-    if not verified_email and hasattr(current_user, "username") and "@" in str(current_user.username):
-        verified_email = str(current_user.username).strip().lower()
-    verified_uid = getattr(current_user, "firebase_uid", None) or current_user.username
+    """Registers the student using identity from the verified token."""
+    uid, email = _validated_token_identity(current_user)
+    clean_name = (
+        (req.name or "").strip()[:128] or email.split("@")[0][:128]
+    )
 
-    if not verified_email or "@" not in verified_email or len(verified_email) > 255:
-        raise HTTPException(status_code=400, detail="Invalid email format")
+    student = db.query(Student).filter(Student.external_uid == uid).first()
+    if not student:
+        student = db.query(Student).filter(Student.email == email).first()
 
-    email = verified_email
-    existing = db.query(Student).filter(
-        (Student.external_uid == verified_uid) | (Student.email == email)
-    ).first()
-    if existing:
-        if not existing.institution_id:
-            inv = (
-                db.query(Invitation)
-                .filter(Invitation.email == email, Invitation.status.in_(["pending", "accepted"]))
-                .order_by(Invitation.created_at.desc())
-                .first()
-            )
-            if inv:
-                existing.institution_id = inv.institution_id
-        if verified_uid and not existing.external_uid:
-            existing.external_uid = verified_uid
-        db.commit()
-        return {"id": existing.id, "created": False}
-
-    # Attach to institution ONLY if invited
-    inv = (
+    invitation = (
         db.query(Invitation)
-        .filter(Invitation.email == email, Invitation.status.in_(["pending", "accepted"]))
+        .filter(
+            Invitation.email == email,
+            Invitation.status.in_(["pending", "accepted"]),
+        )
         .order_by(Invitation.created_at.desc())
         .first()
     )
-    clean_name = (req.name or email.split("@")[0])[:128]
-    s = Student(
-        external_uid=verified_uid,
+
+    if student:
+        if uid and not student.external_uid:
+            student.external_uid = uid
+        if not student.institution_id and invitation:
+            student.institution_id = invitation.institution_id
+        if invitation and invitation.status == "pending":
+            invitation.status = "accepted"
+            invitation.accepted_at = datetime.utcnow()
+        db.commit()
+        return {"id": student.id, "created": False}
+
+    student = Student(
+        external_uid=uid or None,
         email=email,
         name=clean_name,
-        institution_id=inv.institution_id if inv else None,
+        institution_id=invitation.institution_id if invitation else None,
+        status="active",
     )
-    if inv and inv.status == "pending":
-        inv.status = "accepted"
-        inv.accepted_at = datetime.utcnow()
-    db.add(s)
+    if invitation and invitation.status == "pending":
+        invitation.status = "accepted"
+        invitation.accepted_at = datetime.utcnow()
+    db.add(student)
     db.commit()
-    db.refresh(s)
-    return {"id": s.id, "created": True}
+    db.refresh(student)
+    return {"id": student.id, "created": True}
 
 # ---------------- SaaS Invitation System ----------------
 @router.post("/invitations")
@@ -672,16 +716,13 @@ def invite_student(
     admin: AdminUser = Depends(auth.current_admin),
     db: Session = Depends(get_db),
 ):
+    email = req.email.strip().lower()
+    if not _INVITATION_EMAIL_RE.fullmatch(email):
+        raise HTTPException(400, detail=_INVITATION_EMAIL_ERROR)
+
     inst = db.query(Institution).filter(Institution.id == admin.institution_id).first()
     if not inst:
         raise HTTPException(404, "Institution not found")
-
-    email = req.email.strip().lower()
-    if not INSTITUTIONAL_EMAIL_REGEX.match(email):
-        raise HTTPException(
-            400,
-            ERROR_INSTITUTIONAL_EMAIL,
-        )
 
     # Check license limit
     current_students = db.query(Student).filter(
@@ -737,9 +778,8 @@ def invite_student(
 
     svc.log_action(db, admin.id, inst.id, "invite_student", details=f"Invited {email}")
 
-    # For MVP, print invite link to console
-    invite_link = f"http://localhost:8001/api/admin/auth/accept-invite?token={invitation.id}"
-    print(f"\n[INVITATION LINK GENERATED]\nTo: {email}\nLink: {invite_link}\nExpires: {invitation.expires_at}\n")
+    invite_link = _invitation_link(invitation.id)
+    _send_invitation_email(email, invite_link)
 
     return {
         "ok": True,
@@ -782,15 +822,21 @@ def bulk_invite(
     seen = set()
     for raw in req.emails:
         e = raw.strip().lower()
-        if e and "@" in e and e not in seen:
+        if e and e not in seen:
             seen.add(e)
             cleaned_emails.append(e)
 
+    invitations_to_email = []
     for email in cleaned_emails:
-        if not INSTITUTIONAL_EMAIL_REGEX.match(email):
+        if not _INVITATION_EMAIL_RE.fullmatch(email):
             failed += 1
-            results.append({"email": email, "status": "failed", "reason": ERROR_INSTITUTIONAL_EMAIL})
+            results.append({
+                "email": email,
+                "status": "failed",
+                "reason": _INVITATION_EMAIL_ERROR,
+            })
             continue
+
         if available_licenses <= 0:
             failed += 1
             results.append({"email": email, "status": "failed", "reason": "No licenses left"})
@@ -828,12 +874,16 @@ def bulk_invite(
             expires_at=now + timedelta(days=7),
         )
         db.add(invitation)
+        invitations_to_email.append(invitation)
         available_licenses -= 1
         sent += 1
         results.append({"email": email, "status": "sent", "id": invitation.id})
 
     db.commit()
     svc.log_action(db, admin.id, inst.id, "bulk_invite", details=f"Sent {sent}, Failed {failed}")
+    for invitation in invitations_to_email:
+        invite_link = _invitation_link(invitation.id)
+        _send_invitation_email(invitation.email, invite_link)
     return {"sent": sent, "failed": failed, "results": results}
 
 
@@ -876,8 +926,8 @@ def resend_invitation(
     db.commit()
 
     svc.log_action(db, admin.id, admin.institution_id, "resend_invite", details=f"Resent to {inv.email}")
-    link = f"http://localhost:8001/api/admin/auth/accept-invite?token={inv.id}"
-    print(f"\n[INVITATION RESENT]\nTo: {inv.email}\nLink: {link}\n")
+    link = _invitation_link(inv.id)
+    _send_invitation_email(inv.email, link)
     return {"ok": True, "invitation": _invitation_dict(inv), "invite_link": link}
 
 
@@ -898,6 +948,24 @@ def revoke_invitation(
     db.commit()
     svc.log_action(db, admin.id, admin.institution_id, "revoke_invite", details=f"Revoked for {inv.email}")
     return {"ok": True, "invitation": _invitation_dict(inv)}
+
+
+@router.get("/auth/accept-invite")
+def check_invite(token: str, db: Session = Depends(get_db)):
+    invitation = db.query(Invitation).filter(Invitation.id == token.strip()).first()
+    if not invitation:
+        raise HTTPException(404, "Invitation not found.")
+    if invitation.status != "pending":
+        raise HTTPException(
+            400,
+            f"Invitation cannot be accepted because it is {invitation.status}.",
+        )
+    if invitation.expires_at < datetime.utcnow():
+        raise HTTPException(400, "Invitation has expired.")
+    return {
+        "status": "success",
+        "message": "Invitation valid. Please open the Orbirag app to complete signup.",
+    }
 
 
 @router.post("/auth/accept-invite")

@@ -21,6 +21,8 @@ class AppColors {
   static const Color coral = Color(0xFFE07856);          // Muted coral — CTAs, highlights
   static const Color coralLight = Color(0xFFF5C4B4);     // Light coral tint
   static const Color coralDark = Color(0xFFC75F3F);      // Darker coral
+  static const Color accent = coral;                     // Legacy theme alias
+  static const Color softShadow = Color(0x14000000);     // Subtle card shadow
 
   // SAGE
   static const Color sage = Color(0xFF7A9A7E);           // Sage green — success, accents

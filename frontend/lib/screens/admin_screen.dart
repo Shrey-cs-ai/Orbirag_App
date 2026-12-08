@@ -12,6 +12,12 @@ import '../widgets/admin/license_usage_card.dart';
 import '../widgets/admin/stat_card.dart';
 import '../widgets/admin/trend_card.dart';
 
+final _institutionalEmailRegex = RegExp(
+  r'^[a-zA-Z0-9]+_[a-zA-Z0-9]+_[a-zA-Z0-9]+@[a-zA-Z0-9]+\.edu\.np$',
+);
+const _institutionalEmailError =
+    'Please use your institutional email format (firstname_lastname_section@college.edu.np)';
+
 // ============================================================
 // API Client
 // ============================================================
@@ -158,8 +164,8 @@ class _LoginView extends StatefulWidget {
 }
 
 class _LoginViewState extends State<_LoginView> {
-  final _email = TextEditingController(text: 'admin@orbirag.local');
-  final _password = TextEditingController(text: 'admin123');
+  final _email = TextEditingController();
+  final _password = TextEditingController();
   bool _busy = false;
 
   Future<void> _submit() async {
@@ -167,10 +173,11 @@ class _LoginViewState extends State<_LoginView> {
     try {
       await AdminApi.login(_email.text.trim(), _password.text);
       widget.onLogin();
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Login failed: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Invalid email or password')),
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -248,6 +255,7 @@ class _LoginViewState extends State<_LoginView> {
                       fontSize: 14, color: AppColors.textPrimary),
                   decoration: InputDecoration(
                     labelText: 'Admin email',
+                    hintText: 'Enter admin email',
                     labelStyle:
                         GoogleFonts.inter(color: AppColors.textSecondary),
                     prefixIcon: const Icon(Icons.email_outlined,
@@ -279,6 +287,7 @@ class _LoginViewState extends State<_LoginView> {
                       fontSize: 14, color: AppColors.textPrimary),
                   decoration: InputDecoration(
                     labelText: 'Password',
+                    hintText: 'Enter password',
                     labelStyle:
                         GoogleFonts.inter(color: AppColors.textSecondary),
                     prefixIcon: const Icon(Icons.lock_outline,
@@ -329,12 +338,6 @@ class _LoginViewState extends State<_LoginView> {
                             ),
                           ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Demo: admin@orbirag.local / admin123',
-                  style: GoogleFonts.inter(
-                      fontSize: 11, color: AppColors.textSecondary),
                 ),
               ]),
             ),
@@ -1155,7 +1158,8 @@ class _DashboardTabState extends State<_DashboardTab> {
                           fontSize: 14, color: AppColors.textPrimary),
                       decoration: InputDecoration(
                         labelText: 'Student Email',
-                        hintText: 'shreya_ganeju_s25@sunway.edu.np',
+                        hintText:
+                            'firstname_lastname_section@college.edu.np',
                         labelStyle:
                             GoogleFonts.inter(color: AppColors.textSecondary),
                         hintStyle: GoogleFonts.inter(
@@ -1244,9 +1248,9 @@ class _DashboardTabState extends State<_DashboardTab> {
                       ? null
                       : () async {
                           final email = emailController.text.trim().toLowerCase();
-                          if (!institutionalEmailRegex.hasMatch(email)) {
-                            setDialogState(() => dialogErr =
-                                institutionalEmailError);
+                          if (!_institutionalEmailRegex.hasMatch(email)) {
+                            setDialogState(
+                                () => dialogErr = _institutionalEmailError);
                             return;
                           }
                           setDialogState(() {
@@ -1279,6 +1283,9 @@ class _DashboardTabState extends State<_DashboardTab> {
                               } else if (errStr.contains('already pending')) {
                                 dialogErr =
                                     'An active invitation is already pending for this email. Check Students tab to resend.';
+                              } else if (errStr
+                                  .contains(_institutionalEmailError)) {
+                                dialogErr = _institutionalEmailError;
                               } else {
                                 dialogErr = errStr
                                     .replaceAll('Exception:', '')
