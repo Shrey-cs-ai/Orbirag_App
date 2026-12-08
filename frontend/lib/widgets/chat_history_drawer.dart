@@ -86,7 +86,8 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.error,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8)),
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Delete'),
@@ -234,7 +235,8 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
                           gradient: AppColors.oriGradient,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.add, color: Colors.white, size: 16),
+                        child: const Icon(Icons.add,
+                            color: Colors.white, size: 16),
                       ),
                       const SizedBox(width: 12),
                       Text(
@@ -313,7 +315,8 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Padding(
-                                    padding: const EdgeInsets.fromLTRB(8, 12, 8, 6),
+                                    padding:
+                                        const EdgeInsets.fromLTRB(8, 12, 8, 6),
                                     child: Text(
                                       groupName.toUpperCase(),
                                       style: const TextStyle(
@@ -324,7 +327,8 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
                                       ),
                                     ),
                                   ),
-                                  ...items.map((conv) => _buildConversationItem(conv)),
+                                  ...items.map(
+                                      (conv) => _buildConversationItem(conv)),
                                 ],
                               );
                             },
@@ -355,8 +359,18 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
       return 'Yesterday, $timeStr';
     }
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${months[local.month - 1]} ${local.day}, ${local.year}';
   }
@@ -367,8 +381,7 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
     final isPaperOrbit = conv.sessionType == 'paper_orbit';
     final sessionLabel = isPaperOrbit ? 'Paper Orbit' : 'Ori Chat';
     final dateText = _formatUpdatedAt(conv.updatedAt ?? conv.createdAt);
-    final displayTitle =
-        conv.title.trim().isNotEmpty ? conv.title : 'New Chat';
+    final displayTitle = conv.title.trim().isNotEmpty ? conv.title : 'New Chat';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 6),
@@ -420,7 +433,8 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
                 child: Text(
                   sessionLabel,
                   style: TextStyle(
-                    color: isPaperOrbit ? AppColors.sageDark : AppColors.primary,
+                    color:
+                        isPaperOrbit ? AppColors.sageDark : AppColors.primary,
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
                   ),
@@ -471,4 +485,3 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
     );
   }
 }
-

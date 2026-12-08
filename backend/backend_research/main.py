@@ -2,13 +2,31 @@
 Orbirag FastAPI backend — Phase 1 + Phase 2 (RAG).
 """
 
-# ---- STEP 1: Load .env BEFORE importing services ----
 import os
 import asyncio
 import logging
+from pathlib import Path
+
+
+def _load_env():
+    env_path = Path(__file__).resolve().parent / ".env"
+    print(f"[ENV] Loading from: {env_path}")
+    if not env_path.exists():
+        raise FileNotFoundError(f".env not found at {env_path}")
+
+    with open(env_path, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                key, value = line.split("=", 1)
+                os.environ.setdefault(key.strip(), value.strip())
+
+
+_load_env()
+
+# ---- STEP 1: Load .env BEFORE importing services ----
 from pydantic import BaseModel, Field
 from typing import Optional
-from pathlib import Path
 from models import User
 from services.search_service import search_semantic_scholar
 from services.ai_service import build_search_query, summarize_paper
@@ -79,22 +97,6 @@ from backend_research.models import GapAnalysis  # noqa: F401
 from routes import admin_routes, chat_routes
 from models import admin_models  
 
-def _load_env():
-    env_path = Path(__file__).resolve().parent / ".env"
-    print(f"[ENV] Loading from: {env_path}")
-    if not env_path.exists():
-        raise FileNotFoundError(f".env not found at {env_path}")
-
-    with open(env_path, "r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if line and not line.startswith("#") and "=" in line:
-                key, value = line.split("=", 1)
-                os.environ.setdefault(key.strip(), value.strip())
-
-
-_load_env()
-
 _gem = os.getenv("GEMINI_API_KEY")
 _dg = os.getenv("DEEPGRAM_API_KEY")
 print(f"[ENV] GEMINI   : {'OK' if _gem else 'MISSING'}")
@@ -124,7 +126,7 @@ logger = logging.getLogger(__name__)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=False,
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -1014,7 +1016,7 @@ def get_profile_stats(
 
 
 class UserSyncRequest(BaseModel):
-    firebase_uid: str
+    firebase_uid: Optional[str] = None
     email: Optional[str] = None
     display_name: Optional[str] = None
     provider: Optional[str] = "unknown"
@@ -1030,19 +1032,28 @@ def sync_user(
 ):
     """
     Called by the Flutter client after a successful Firebase login.
-    Upserts the user into the local `users` table using verified token credentials.
+    Upserts the user into the local `users` table using identity from the verified token.
     """
     from services.user_service import upsert_user_from_firebase
 
-    verified_email = (current_user.email or "").strip().lower() or None
-    verified_uid = getattr(current_user, "firebase_uid", None) or current_user.username
+    verified_email = (
+        getattr(current_user, "_verified_email", None) or current_user.email or ""
+    ).strip().lower() or None
+    verified_uid = (
+        getattr(current_user, "_verified_uid", None)
+        or getattr(current_user, "firebase_uid", None)
+        or current_user.username
+    )
 
     if verified_email and len(verified_email) > 255:
         raise HTTPException(status_code=400, detail="Email too long")
 
-    clean_name = (payload.display_name or (verified_email.split("@")[0] if verified_email else "User"))[:128]
-    clean_provider = (payload.provider or "unknown")[:32]
-    clean_photo = payload.photo_url[:2000] if payload.photo_url else None
+    clean_name = (
+        (payload.display_name or "").strip()
+        or (verified_email.split("@")[0] if verified_email else "User")
+    )[:128]
+    clean_provider = (payload.provider or "unknown").strip()[:50] or "unknown"
+    clean_photo = (payload.photo_url or "").strip()[:2048] or None
 
     user = upsert_user_from_firebase(
         db,

@@ -9,6 +9,9 @@ from models.admin_models import (
 )
 from services.admin_auth import hash_password
 
+ADMIN_EMAIL = "orbiragadmin386@gmail.com"
+ADMIN_PASSWORD = "orbirag@135"
+
 # Ensure all tables exist
 from models import admin_models  # noqa: F401
 Base.metadata.create_all(bind=engine)
@@ -29,9 +32,9 @@ try:
 
     admin = AdminUser(
         institution_id=inst.id,
-        email="admin@orbirag.local",
+        email=ADMIN_EMAIL,
         name="Campus Admin",
-        password_hash=hash_password("admin123"),
+        password_hash=hash_password(ADMIN_PASSWORD),
         role="institution_admin",
     )
     db.add(admin); db.commit(); db.refresh(admin)
@@ -40,7 +43,7 @@ try:
     # Students are added ONLY via institutional invitations.
     print("✅ Seed complete")
     print(f"   Institution: {inst.name} (id={inst.id})")
-    print(f"   Admin login: admin@orbirag.local / admin123")
+    print(f"   Admin login: {ADMIN_EMAIL} / {ADMIN_PASSWORD}")
     print("   Students:    0 (Real invited students only)")
     print()
     print("⚠️  CHANGE THE PASSWORD after first login.")

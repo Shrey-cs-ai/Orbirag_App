@@ -5,6 +5,7 @@ import '../services/notes_service.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/bottom_nav_bar.dart';
 import '../widgets/app_brand_title.dart';
+import '../widgets/orbirag_card.dart';
 import '../services/usage_service.dart';
 import 'new_notes_screen.dart';
 
@@ -162,15 +163,17 @@ class _MyNotesScreenState extends State<MyNotesScreen> {
           : Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.xl,
+                    AppSpacing.lg,
+                    AppSpacing.xl,
+                    AppSpacing.sm,
+                  ),
                   child: Row(
                     children: [
                       Text(
                         "${_filteredNotes.length} Notes",
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 14,
-                        ),
+                        style: AppTextStyles.bodySmall,
                       ),
                       const Spacer(),
                       ElevatedButton.icon(
@@ -181,11 +184,11 @@ class _MyNotesScreenState extends State<MyNotesScreen> {
                           backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: AppRadius.borderMd,
                           ),
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 10,
+                            horizontal: AppSpacing.lg,
+                            vertical: AppSpacing.sm,
                           ),
                         ),
                       ),
@@ -204,22 +207,15 @@ class _MyNotesScreenState extends State<MyNotesScreen> {
                                 color: AppColors.textSecondary
                                     .withValues(alpha: 0.3),
                               ),
-                              const SizedBox(height: 16),
+                              const SizedBox(height: AppSpacing.lg),
                               const Text(
                                 'No notes yet',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  color: AppColors.textSecondary,
-                                  fontWeight: FontWeight.w500,
-                                ),
+                                style: AppTextStyles.h3,
                               ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: AppSpacing.sm),
                               const Text(
                                 'Tap New Note to create one',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: AppColors.textSecondary,
-                                ),
+                                style: AppTextStyles.bodySmall,
                               ),
                             ],
                           ),
@@ -241,8 +237,7 @@ class _MyNotesScreenState extends State<MyNotesScreen> {
         currentIndex: _selectedIndex,
         onTap: (index) {
           setState(() => _selectedIndex = index);
-          final route =
-              AppConstants.bottomNavItems[index]['route'] as String;
+          final route = AppConstants.bottomNavItems[index]['route'] as String;
           Navigator.of(context).pushReplacementNamed(route);
         },
       ),
@@ -250,87 +245,67 @@ class _MyNotesScreenState extends State<MyNotesScreen> {
   }
 
   Widget _buildNoteCard(Note note) {
-    return GestureDetector(
+    return OrbiragCard(
+      margin: const EdgeInsets.only(bottom: AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       onTap: () => _openNote(note),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.cardBg,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
-          boxShadow: AppShadows.soft,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    note.title.isEmpty ? "Untitled" : note.title,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  note.title.isEmpty ? "Untitled" : note.title,
+                  style: AppTextStyles.bodyLarge
+                      .copyWith(fontWeight: FontWeight.w600),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                IconButton(
-                  icon: Icon(
-                    note.isPinned
-                        ? Icons.push_pin
-                        : Icons.push_pin_outlined,
-                    size: 18,
-                    color: note.isPinned
-                        ? AppColors.primary
-                        : AppColors.textSecondary,
-                  ),
-                  onPressed: () async {
-                    try {
-                      await _notesService.togglePinNote(note.id);
-                      if (!mounted) return;
-                      setState(() {
-                        _filteredNotes = _notesService.notes;
-                      });
-                    } catch (e) {
-                      if (!mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Pin failed'),
-                          backgroundColor: AppColors.error,
-                        ),
-                      );
-                    }
-                  },
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
+              ),
+              IconButton(
+                icon: Icon(
+                  note.isPinned ? Icons.push_pin : Icons.push_pin_outlined,
+                  size: 18,
+                  color: note.isPinned
+                      ? AppColors.primary
+                      : AppColors.textSecondary,
                 ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              note.content,
-              style: const TextStyle(
-                fontSize: 13,
-                color: AppColors.textSecondary,
-                height: 1.4,
+                onPressed: () async {
+                  try {
+                    await _notesService.togglePinNote(note.id);
+                    if (!mounted) return;
+                    setState(() {
+                      _filteredNotes = _notesService.notes;
+                    });
+                  } catch (e) {
+                    if (!mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Pin failed'),
+                        backgroundColor: AppColors.error,
+                      ),
+                    );
+                  }
+                },
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
               ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 10),
-            Text(
-              _formatDate(note.updatedAt),
-              style: const TextStyle(
-                fontSize: 11,
-                color: AppColors.hintText,
-              ),
-            ),
-          ],
-        ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            note.content,
+            style: AppTextStyles.bodySmall,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            _formatDate(note.updatedAt),
+            style: AppTextStyles.label,
+          ),
+        ],
       ),
     );
   }

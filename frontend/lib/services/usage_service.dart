@@ -21,36 +21,47 @@ class UsageService {
     debugPrint('[UsageService] event=$eventType extra=$extra');
     try {
       final user = FirebaseAuth.instance.currentUser;
-      final email = user?.email;
-      if (email == null || email.trim().isEmpty) {
-        debugPrint(
-            '[UsageService] No user email found for event: $eventType');
+      if (user == null) {
+        debugPrint('[UsageService] No user email found for event: $eventType');
         return;
       }
 
-      final token = await user?.getIdToken();
+      final email = user.email;
+      if (email == null || email.trim().isEmpty) {
+        debugPrint('[UsageService] No user email found for event: $eventType');
+        return;
+      }
+
+      final idToken = await user.getIdToken();
+      if (idToken == null || idToken.isEmpty) {
+        debugPrint('[UsageService] No Firebase ID token for event: $eventType');
+        return;
+      }
+
       final uri = Uri.parse(_endpoint);
       final body = jsonEncode({
         'student_email': email.trim().toLowerCase(),
-        'student_external_uid': user?.uid,
+        'student_external_uid': user.uid,
         'event_type': eventType,
       });
 
-      http
+      final response = await http
           .post(
             uri,
             headers: {
               'Content-Type': 'application/json',
-              if (token != null) 'Authorization': 'Bearer $token',
+              'Authorization': 'Bearer $idToken',
             },
             body: body,
           )
-          .timeout(const Duration(seconds: 5))
-          .catchError((e) {
+          .timeout(const Duration(seconds: 5));
+
+      if (response.statusCode == 401) {
+        debugPrint('[UsageService] 401 Unauthorized for event $eventType');
+      } else if (response.statusCode >= 400) {
         debugPrint(
-            '[UsageService] Failed to record event $eventType: $e');
-        return http.Response('', 500);
-      });
+            '[UsageService] Failed to record event $eventType (${response.statusCode})');
+      }
     } catch (e) {
       debugPrint('[UsageService] Error recording event $eventType: $e');
     }

@@ -5,6 +5,7 @@ import '../utils/app_constants.dart';
 import '../services/notes_service.dart';
 import '../services/usage_service.dart';
 import '../widgets/bottom_nav_bar.dart';
+import '../widgets/orbirag_card.dart';
 
 class NewNoteScreen extends StatefulWidget {
   final Note? note;
@@ -146,10 +147,17 @@ class _NewNoteScreenState extends State<NewNoteScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Note'),
-        content: const Text('Are you sure you want to delete this note?'),
+        backgroundColor: AppColors.cardBg,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: AppRadius.borderLg,
+        ),
+        title: const Text(
+          'Delete Note',
+          style: TextStyle(color: AppColors.textPrimary),
+        ),
+        content: const Text(
+          'Are you sure you want to delete this note?',
+          style: TextStyle(color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
@@ -195,6 +203,7 @@ class _NewNoteScreenState extends State<NewNoteScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.background,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
@@ -211,26 +220,22 @@ class _NewNoteScreenState extends State<NewNoteScreen> {
           children: [
             Text(
               isNew ? "New Note" : "Edit Note",
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
-                fontSize: 17,
-              ),
+              style: AppTextStyles.h3,
             ),
             if (_isSaving)
               const Text(
                 "Saving...",
-                style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                style: AppTextStyles.label,
               )
             else if (_isAutoSaved && !_hasChanges)
-              const Text(
+              Text(
                 "Auto-saved",
-                style: TextStyle(fontSize: 11, color: AppColors.success),
+                style: AppTextStyles.label.copyWith(color: AppColors.success),
               )
             else if (_hasChanges)
-              const Text(
+              Text(
                 "Unsaved changes",
-                style: TextStyle(fontSize: 11, color: AppColors.warning),
+                style: AppTextStyles.label.copyWith(color: AppColors.warning),
               ),
           ],
         ),
@@ -243,6 +248,7 @@ class _NewNoteScreenState extends State<NewNoteScreen> {
             ),
           TextButton(
             onPressed: () => _saveNote(showSnackbar: true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.primary),
             child: const Text(
               "Save",
               style: TextStyle(
@@ -255,82 +261,58 @@ class _NewNoteScreenState extends State<NewNoteScreen> {
         ],
       ),
       body: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(
           children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-              decoration: BoxDecoration(
-                color: AppColors.cardBg,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.border),
-                boxShadow: AppShadows.soft,
-              ),
+            OrbiragCard.flat(
+              padding: EdgeInsets.zero,
+              borderRadius: AppRadius.borderLg,
               child: TextField(
                 controller: _titleController,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
-                ),
+                style: AppTextStyles.h3,
                 decoration: const InputDecoration(
                   hintText: "Note title",
-                  hintStyle: TextStyle(
-                    color: AppColors.hintText,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  hintStyle: AppTextStyles.h3,
                   filled: true,
                   fillColor: Colors.transparent,
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
-                  contentPadding:
-                      EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  contentPadding: AppSpacing.input,
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.lg),
             Expanded(
-              child: Container(
-                decoration: BoxDecoration(
-                  color: AppColors.cardBg,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.border),
-                  boxShadow: AppShadows.soft,
-                ),
+              child: OrbiragCard(
+                padding: EdgeInsets.zero,
+                borderRadius: AppRadius.borderLg,
                 child: TextField(
                   controller: _contentController,
                   maxLines: null,
                   expands: true,
                   textAlignVertical: TextAlignVertical.top,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    height: 1.5,
-                    color: AppColors.textPrimary,
-                  ),
-                  decoration: const InputDecoration(
+                  style: AppTextStyles.bodyLarge,
+                  decoration: InputDecoration(
                     hintText: "Start writing...",
-                    hintStyle: TextStyle(color: AppColors.hintText),
+                    hintStyle: AppTextStyles.bodyLarge
+                        .copyWith(color: AppColors.hintText),
                     filled: true,
                     fillColor: Colors.transparent,
                     border: InputBorder.none,
                     enabledBorder: InputBorder.none,
                     focusedBorder: InputBorder.none,
-                    contentPadding:
-                        EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                    contentPadding: AppSpacing.input,
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             Align(
               alignment: Alignment.bottomRight,
               child: Text(
                 '${_contentController.text.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length} words',
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textSecondary,
-                ),
+                style: AppTextStyles.caption,
               ),
             ),
           ],

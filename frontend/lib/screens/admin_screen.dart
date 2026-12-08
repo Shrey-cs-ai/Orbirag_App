@@ -12,6 +12,12 @@ import '../widgets/admin/license_usage_card.dart';
 import '../widgets/admin/stat_card.dart';
 import '../widgets/admin/trend_card.dart';
 
+final _institutionalEmailRegex = RegExp(
+  r'^[a-zA-Z0-9]+_[a-zA-Z0-9]+_[a-zA-Z0-9]+@[a-zA-Z0-9]+\.edu\.np$',
+);
+const _institutionalEmailError =
+    'Please use your institutional email format (firstname_lastname_section@college.edu.np)';
+
 // ============================================================
 // API Client
 // ============================================================
@@ -95,12 +101,12 @@ class AdminApi {
       await _get('/api/admin/audit-logs') as List<dynamic>;
 
   static Future<Map<String, dynamic>> sendInvitation(String email,
-      {String role = 'student', String plan = 'student_pro'}) =>
+          {String role = 'student', String plan = 'student_pro'}) =>
       _post('/api/admin/invitations',
           {'email': email, 'role': role, 'plan': plan});
 
   static Future<Map<String, dynamic>> sendBulkInvitations(List<String> emails,
-      {String role = 'student', String plan = 'student_pro'}) =>
+          {String role = 'student', String plan = 'student_pro'}) =>
       _post('/api/admin/invitations/bulk',
           {'emails': emails, 'role': role, 'plan': plan});
 
@@ -158,8 +164,8 @@ class _LoginView extends StatefulWidget {
 }
 
 class _LoginViewState extends State<_LoginView> {
-  final _email = TextEditingController(text: 'admin@orbirag.local');
-  final _password = TextEditingController(text: 'admin123');
+  final _email = TextEditingController();
+  final _password = TextEditingController();
   bool _busy = false;
 
   Future<void> _submit() async {
@@ -167,10 +173,11 @@ class _LoginViewState extends State<_LoginView> {
     try {
       await AdminApi.login(_email.text.trim(), _password.text);
       widget.onLogin();
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Login failed: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Invalid email or password')),
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -248,6 +255,7 @@ class _LoginViewState extends State<_LoginView> {
                       fontSize: 14, color: AppColors.textPrimary),
                   decoration: InputDecoration(
                     labelText: 'Admin email',
+                    hintText: 'Enter admin email',
                     labelStyle:
                         GoogleFonts.inter(color: AppColors.textSecondary),
                     prefixIcon: const Icon(Icons.email_outlined,
@@ -279,6 +287,7 @@ class _LoginViewState extends State<_LoginView> {
                       fontSize: 14, color: AppColors.textPrimary),
                   decoration: InputDecoration(
                     labelText: 'Password',
+                    hintText: 'Enter password',
                     labelStyle:
                         GoogleFonts.inter(color: AppColors.textSecondary),
                     prefixIcon: const Icon(Icons.lock_outline,
@@ -329,12 +338,6 @@ class _LoginViewState extends State<_LoginView> {
                             ),
                           ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Demo: admin@orbirag.local / admin123',
-                  style: GoogleFonts.inter(
-                      fontSize: 11, color: AppColors.textSecondary),
                 ),
               ]),
             ),
@@ -673,16 +676,17 @@ class _DashboardTabState extends State<_DashboardTab> {
 
   Widget _buildStatCardsRow() {
     final activeStudents = (_summary?['active_students'] as num?)?.toInt() ?? 0;
-    final pendingInvites = ((_inst?['pending'] ??
-            _summary?['pending_invitations_count']) as num?)
-            ?.toInt() ??
-        0;
+    final pendingInvites =
+        ((_inst?['pending'] ?? _summary?['pending_invitations_count']) as num?)
+                ?.toInt() ??
+            0;
 
     final planRaw = (_inst?['plan'] ?? 'Campus Pro').toString();
     final planDisplayName = planRaw
         .replaceAll('_', ' ')
         .split(' ')
-        .map((w) => w.isNotEmpty ? '${w[0].toUpperCase()}${w.substring(1)}' : '')
+        .map(
+            (w) => w.isNotEmpty ? '${w[0].toUpperCase()}${w.substring(1)}' : '')
         .join(' ');
 
     final renewalDateStr = _inst?['renewal_date']?.toString();
@@ -751,7 +755,8 @@ class _DashboardTabState extends State<_DashboardTab> {
                   value: renewalDateFormatted,
                   helperText: renewalHelper,
                   badgeText: renewalDate != null ? '$daysLeft days left' : null,
-                  badgeColor: daysLeft < 60 ? AppColors.warning : AppColors.success,
+                  badgeColor:
+                      daysLeft < 60 ? AppColors.warning : AppColors.success,
                   icon: Icons.calendar_today_outlined,
                   iconColor: AppColors.oriColor,
                 ),
@@ -915,7 +920,8 @@ class _DashboardTabState extends State<_DashboardTab> {
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(
                 'No research activity recorded yet.',
-                style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary),
+                style: GoogleFonts.inter(
+                    fontSize: 12, color: AppColors.textSecondary),
               ),
             )
           else
@@ -924,7 +930,8 @@ class _DashboardTabState extends State<_DashboardTab> {
               final row = e.value;
               return Column(
                 children: [
-                  if (idx > 0) const Divider(color: AppColors.border, height: 16),
+                  if (idx > 0)
+                    const Divider(color: AppColors.border, height: 16),
                   _buildActivityRow(
                     icon: row['icon'] as IconData,
                     iconColor: row['iconColor'] as Color,
@@ -1155,11 +1162,12 @@ class _DashboardTabState extends State<_DashboardTab> {
                           fontSize: 14, color: AppColors.textPrimary),
                       decoration: InputDecoration(
                         labelText: 'Student Email',
-                        hintText: 'shreya_ganeju_s25@sunway.edu.np',
+                        hintText: 'firstname_lastname_section@college.edu.np',
                         labelStyle:
                             GoogleFonts.inter(color: AppColors.textSecondary),
                         hintStyle: GoogleFonts.inter(
-                            color: AppColors.textSecondary.withValues(alpha: 0.6)),
+                            color:
+                                AppColors.textSecondary.withValues(alpha: 0.6)),
                         filled: true,
                         fillColor: AppColors.background,
                         contentPadding: const EdgeInsets.symmetric(
@@ -1243,10 +1251,11 @@ class _DashboardTabState extends State<_DashboardTab> {
                   onPressed: submitting
                       ? null
                       : () async {
-                          final email = emailController.text.trim().toLowerCase();
-                          if (!institutionalEmailRegex.hasMatch(email)) {
-                            setDialogState(() => dialogErr =
-                                institutionalEmailError);
+                          final email =
+                              emailController.text.trim().toLowerCase();
+                          if (!_institutionalEmailRegex.hasMatch(email)) {
+                            setDialogState(
+                                () => dialogErr = _institutionalEmailError);
                             return;
                           }
                           setDialogState(() {
@@ -1279,10 +1288,12 @@ class _DashboardTabState extends State<_DashboardTab> {
                               } else if (errStr.contains('already pending')) {
                                 dialogErr =
                                     'An active invitation is already pending for this email. Check Students tab to resend.';
+                              } else if (errStr
+                                  .contains(_institutionalEmailError)) {
+                                dialogErr = _institutionalEmailError;
                               } else {
-                                dialogErr = errStr
-                                    .replaceAll('Exception:', '')
-                                    .trim();
+                                dialogErr =
+                                    errStr.replaceAll('Exception:', '').trim();
                               }
                             });
                           }
@@ -1295,8 +1306,8 @@ class _DashboardTabState extends State<_DashboardTab> {
                               strokeWidth: 2, color: AppColors.cardBg),
                         )
                       : Text('Send Invite',
-                          style: GoogleFonts.manrope(
-                              fontWeight: FontWeight.bold)),
+                          style:
+                              GoogleFonts.manrope(fontWeight: FontWeight.bold)),
                 ),
               ],
             );
@@ -1350,10 +1361,11 @@ class _DashboardTabState extends State<_DashboardTab> {
                       style: GoogleFonts.inter(
                           fontSize: 13, color: AppColors.textPrimary),
                       decoration: InputDecoration(
-                        hintText: 'firstname_lastname_section@collegename.edu.np, ...',
+                        hintText:
+                            'firstname_lastname_section@collegename.edu.np, ...',
                         hintStyle: GoogleFonts.inter(
-                            color: AppColors.textSecondary
-                                .withValues(alpha: 0.5)),
+                            color:
+                                AppColors.textSecondary.withValues(alpha: 0.5)),
                         filled: true,
                         fillColor: AppColors.background,
                         contentPadding: const EdgeInsets.all(12),
@@ -1437,11 +1449,12 @@ class _DashboardTabState extends State<_DashboardTab> {
                             return;
                           }
                           final invalidEmails = emails
-                              .where((e) => !institutionalEmailRegex.hasMatch(e))
+                              .where(
+                                  (e) => !institutionalEmailRegex.hasMatch(e))
                               .toList();
                           if (invalidEmails.isNotEmpty) {
-                            setDialogState(() => dialogErr =
-                                institutionalEmailError);
+                            setDialogState(
+                                () => dialogErr = institutionalEmailError);
                             return;
                           }
                           setDialogState(() {
@@ -1483,8 +1496,8 @@ class _DashboardTabState extends State<_DashboardTab> {
                               strokeWidth: 2, color: AppColors.cardBg),
                         )
                       : Text('Send Batch',
-                          style: GoogleFonts.manrope(
-                              fontWeight: FontWeight.bold)),
+                          style:
+                              GoogleFonts.manrope(fontWeight: FontWeight.bold)),
                 ),
               ],
             );
@@ -1528,7 +1541,8 @@ class _DashboardTabState extends State<_DashboardTab> {
               if (widget.onNavigateToAudit != null)
                 TextButton.icon(
                   onPressed: widget.onNavigateToAudit,
-                  icon: const Icon(Icons.arrow_forward, size: 14, color: AppColors.primary),
+                  icon: const Icon(Icons.arrow_forward,
+                      size: 14, color: AppColors.primary),
                   label: Text(
                     'View Audit',
                     style: GoogleFonts.manrope(
@@ -1673,7 +1687,9 @@ Widget _buildAvatarImage({
     } catch (_) {}
   }
 
-  if (photoUrl != null && photoUrl.trim().isNotEmpty && photoUrl.startsWith('http')) {
+  if (photoUrl != null &&
+      photoUrl.trim().isNotEmpty &&
+      photoUrl.startsWith('http')) {
     return CircleAvatar(
       radius: radius,
       backgroundColor: AppColors.primary.withValues(alpha: 0.12),
@@ -1777,8 +1793,7 @@ class _StudentsTabState extends State<_StudentsTab> {
       setState(() => _items = combined);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('$e')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -1827,8 +1842,7 @@ class _StudentsTabState extends State<_StudentsTab> {
       _load();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('$e')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
     }
   }
 
@@ -1846,8 +1860,7 @@ class _StudentsTabState extends State<_StudentsTab> {
       _load();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('$e')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
     }
   }
 
@@ -1869,8 +1882,7 @@ class _StudentsTabState extends State<_StudentsTab> {
       _load();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('$e')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
     }
   }
 
@@ -1919,16 +1931,15 @@ class _StudentsTabState extends State<_StudentsTab> {
                         ),
                         border: InputBorder.none,
                         isDense: true,
-                        contentPadding:
-                            const EdgeInsets.symmetric(vertical: 6),
+                        contentPadding: const EdgeInsets.symmetric(vertical: 6),
                       ),
                       onSubmitted: (_) => _load(),
                     ),
                   ),
                   const SizedBox(width: 4),
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: AppColors.primary.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(10),
@@ -2057,10 +2068,11 @@ class _StudentsTabState extends State<_StudentsTab> {
                                                   ),
                                                 )
                                               : _buildAvatarImage(
-                                                  avatarBase64: s['avatar_base64']
+                                                  avatarBase64:
+                                                      s['avatar_base64']
+                                                          ?.toString(),
+                                                  photoUrl: s['photo_url']
                                                       ?.toString(),
-                                                  photoUrl:
-                                                      s['photo_url']?.toString(),
                                                   initial: initial,
                                                   radius: 20,
                                                 ),
@@ -2071,7 +2083,9 @@ class _StudentsTabState extends State<_StudentsTab> {
                                                   CrossAxisAlignment.start,
                                               children: [
                                                 Text(
-                                                  (s['name'] ?? s['email'] ?? '')
+                                                  (s['name'] ??
+                                                          s['email'] ??
+                                                          '')
                                                       .toString(),
                                                   style: GoogleFonts.manrope(
                                                     fontSize: 14,
@@ -2088,8 +2102,8 @@ class _StudentsTabState extends State<_StudentsTab> {
                                                   (s['email'] ?? '').toString(),
                                                   style: GoogleFonts.inter(
                                                     fontSize: 12,
-                                                    color: AppColors
-                                                        .textSecondary,
+                                                    color:
+                                                        AppColors.textSecondary,
                                                   ),
                                                   maxLines: 1,
                                                   overflow:
@@ -2117,8 +2131,8 @@ class _StudentsTabState extends State<_StudentsTab> {
                                               borderRadius:
                                                   BorderRadius.circular(8),
                                               border: Border.all(
-                                                  color: sc
-                                                      .withValues(alpha: 0.3)),
+                                                  color: sc.withValues(
+                                                      alpha: 0.3)),
                                             ),
                                             child: Text(
                                               '${s['status']}'.toUpperCase(),
@@ -2164,10 +2178,12 @@ class _StudentsTabState extends State<_StudentsTab> {
                                             const SizedBox(width: 8),
                                             OutlinedButton.icon(
                                               style: OutlinedButton.styleFrom(
-                                                foregroundColor: AppColors.error,
+                                                foregroundColor:
+                                                    AppColors.error,
                                                 side: BorderSide(
                                                     color: AppColors.error
-                                                        .withValues(alpha: 0.4)),
+                                                        .withValues(
+                                                            alpha: 0.4)),
                                                 padding:
                                                     const EdgeInsets.symmetric(
                                                         horizontal: 10,
@@ -2363,11 +2379,13 @@ class _StudentProfileSheet extends StatelessWidget {
               const SizedBox(height: 10),
               Center(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                   decoration: BoxDecoration(
                     color: statusColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: statusColor.withValues(alpha: 0.3)),
+                    border:
+                        Border.all(color: statusColor.withValues(alpha: 0.3)),
                   ),
                   child: Text(
                     '${s['status']}'.toUpperCase(),
@@ -2505,8 +2523,8 @@ class _StudentProfileSheet extends StatelessWidget {
           Expanded(
             child: Text(
               v,
-              style: GoogleFonts.inter(
-                  fontSize: 12, color: AppColors.textPrimary),
+              style:
+                  GoogleFonts.inter(fontSize: 12, color: AppColors.textPrimary),
             ),
           ),
         ]),
@@ -2521,8 +2539,7 @@ class _StudentProfileSheet extends StatelessWidget {
         ),
         child: Text(
           '$label: $count',
-          style: GoogleFonts.inter(
-              fontSize: 11, color: AppColors.textPrimary),
+          style: GoogleFonts.inter(fontSize: 11, color: AppColors.textPrimary),
         ),
       );
 }
@@ -2721,8 +2738,7 @@ class _AnalyticsTabState extends State<_AnalyticsTab> {
             // Privacy-safe info banner
             Container(
               margin: const EdgeInsets.only(bottom: 16),
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
                 color: AppColors.primary.withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(10),
@@ -2818,8 +2834,7 @@ class _AnalyticsTabState extends State<_AnalyticsTab> {
                     color: category.color.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child:
-                      Icon(category.icon, size: 18, color: category.color),
+                  child: Icon(category.icon, size: 18, color: category.color),
                 ),
                 const SizedBox(width: 10),
                 Text(
@@ -2982,8 +2997,7 @@ class _LoginsTabState extends State<_LoginsTab> {
     return '$y-$m-$d $hh:$mm';
   }
 
-  Widget _buildAvatar(
-      String? avatarBase64, String? photoUrl, String name) {
+  Widget _buildAvatar(String? avatarBase64, String? photoUrl, String name) {
     final cleanName = name.trim();
     final initial = (cleanName.isNotEmpty ? cleanName[0] : '?').toUpperCase();
     return _buildAvatarImage(
@@ -3121,10 +3135,13 @@ class _LoginsTabState extends State<_LoginsTab> {
 
     // Top Cards calculations (Direct database calculation)
     final activeStudents = ((_summary?['active_students'] ?? 0) as num).toInt();
-    final loggedInThisMonth = ((_summary?['logged_in_this_month'] ?? 0) as num).toInt();
+    final loggedInThisMonth =
+        ((_summary?['logged_in_this_month'] ?? 0) as num).toInt();
     final neverLoggedIn = (_summary?['never_logged_in'] != null)
         ? ((_summary!['never_logged_in'] as num).toInt())
-        : (activeStudents > loggedInThisMonth ? activeStudents - loggedInThisMonth : 0);
+        : (activeStudents > loggedInThisMonth
+            ? activeStudents - loggedInThisMonth
+            : 0);
 
     return ColoredBox(
       color: AppColors.background,
@@ -3176,8 +3193,8 @@ class _LoginsTabState extends State<_LoginsTab> {
               decoration: BoxDecoration(
                 color: AppColors.primary.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                    color: AppColors.primary.withValues(alpha: 0.2)),
+                border:
+                    Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -3498,8 +3515,8 @@ class _PrivacyTab extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.warning.withValues(alpha: 0.10),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-                color: AppColors.warning.withValues(alpha: 0.35)),
+            border:
+                Border.all(color: AppColors.warning.withValues(alpha: 0.35)),
           ),
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -3507,8 +3524,7 @@ class _PrivacyTab extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(children: [
-                  Icon(Icons.info_outline,
-                      color: AppColors.warning, size: 18),
+                  Icon(Icons.info_outline, color: AppColors.warning, size: 18),
                   const SizedBox(width: 8),
                   Text(
                     'AI-likelihood indicators',
@@ -3715,8 +3731,7 @@ class _AuditTabState extends State<_AuditTab> {
             final subtitle = [
               if (l['target_student_id'] != null)
                 'Student #${l['target_student_id']}',
-              if (l['details'] != null &&
-                  l['details'].toString().isNotEmpty)
+              if (l['details'] != null && l['details'].toString().isNotEmpty)
                 l['details'],
               l['created_at']?.toString().substring(0, 16) ?? '',
             ].join(' · ');
@@ -3736,8 +3751,8 @@ class _AuditTabState extends State<_AuditTab> {
                 ],
               ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 14, vertical: 12),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 child: Row(
                   children: [
                     // Icon bubble

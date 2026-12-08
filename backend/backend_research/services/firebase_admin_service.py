@@ -5,6 +5,8 @@ from typing import List, Dict, Optional
 _init_attempted = False
 _initialized = False
 _firebase_auth = None
+_google_request = None
+_FIREBASE_PROJECT_ID = os.getenv("FIREBASE_PROJECT_ID", "orbirag-2816b")
 
 
 def _ensure_initialized():
@@ -116,6 +118,40 @@ def list_firebase_users(max_results: int = 500) -> List[Dict]:
     except Exception as e:
         print(f"[FirebaseAdmin] list_users failed: {e}")
         return []
+
+
+def verify_firebase_token(id_token: str) -> Optional[Dict]:
+    """
+    Verify a Firebase ID token and return its decoded claims dict, or None if invalid.
+    Uses firebase_admin when a service account is configured, otherwise falls back
+    to Google's public OAuth2 Firebase token verification against the project ID.
+    """
+    if not id_token or not id_token.strip():
+        return None
+    token = id_token.strip()
+    _ensure_initialized()
+
+    if _firebase_auth is not None:
+        try:
+            return _firebase_auth.verify_id_token(token)
+        except Exception as e:
+            print(f"[FirebaseAdmin] verify_id_token failed: {e}")
+            return None
+
+    try:
+        global _google_request
+        from google.oauth2 import id_token as google_id_token
+        from google.auth.transport import requests as google_requests
+
+        if _google_request is None:
+            _google_request = google_requests.Request()
+        claims = google_id_token.verify_firebase_token(
+            token, _google_request, audience=_FIREBASE_PROJECT_ID
+        )
+        return claims
+    except Exception as e:
+        print(f"[FirebaseAdmin] Public Firebase token verification failed: {e}")
+        return None
 
 
 # Initialize once on module load
