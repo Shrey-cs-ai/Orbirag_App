@@ -2,12 +2,30 @@
 Orbirag FastAPI backend — Phase 1 + Phase 2 (RAG).
 """
 
-# ---- STEP 1: Load .env BEFORE importing services ----
 import os
 import asyncio  
+from pathlib import Path
+
+
+def _load_env():
+    env_path = Path(__file__).resolve().parent / ".env"
+    print(f"[ENV] Loading from: {env_path}")
+    if not env_path.exists():
+        raise FileNotFoundError(f".env not found at {env_path}")
+
+    with open(env_path, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                key, value = line.split("=", 1)
+                os.environ[key.strip()] = value.strip()
+
+
+_load_env()
+
+# ---- STEP 1: Load .env BEFORE importing services ----
 from pydantic import BaseModel, Field
 from typing import Optional
-from pathlib import Path
 from models import User
 from services.search_service import search_semantic_scholar
 from services.ai_service import build_search_query, summarize_paper
@@ -76,22 +94,6 @@ from backend_research.models import GapAnalysis  # noqa: F401
 from routes import admin_routes
 from models import admin_models  
 
-def _load_env():
-    env_path = Path(__file__).resolve().parent / ".env"
-    print(f"[ENV] Loading from: {env_path}")
-    if not env_path.exists():
-        raise FileNotFoundError(f".env not found at {env_path}")
-
-    with open(env_path, "r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if line and not line.startswith("#") and "=" in line:
-                key, value = line.split("=", 1)
-                os.environ[key.strip()] = value.strip()
-
-
-_load_env()
-
 _gem = os.getenv("GEMINI_API_KEY")
 _dg = os.getenv("DEEPGRAM_API_KEY")
 print(f"[ENV] GEMINI   : {'OK' if _gem else 'MISSING'}")
@@ -122,7 +124,7 @@ app = FastAPI(title="Orbirag API", version="0.2.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=False,
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
